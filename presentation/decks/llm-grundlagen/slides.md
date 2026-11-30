@@ -670,6 +670,128 @@ wären sprachlich oft genauso sinnvoll.
 ---
 
 <PhaseBadge phase="training" />
+<SourceFooter chapter="Kap. 2" code="crates/training/src/dataset.rs" />
+
+# Wie aus Text Trainingsbeispiele entstehen
+<div class="text-sm text-slate-500 -mt-3 mb-1">Aus normalem Text entstehen automatisch Trainingspaare — jedes nächste Token ist selbst das Ziel.</div>
+
+<div class="grid grid-cols-[1.12fr_0.88fr] gap-5 items-center">
+<div class="text-sm leading-snug space-y-2.5">
+
+<div class="p-3 rounded-lg bg-slate-50 border border-slate-200 space-y-2 text-xs">
+  <div class="font-semibold text-slate-900">Kein manuelles Labeling — der Text ist selbst die Lösung:</div>
+  <div class="text-[11px] text-slate-600">Textstück: <strong class="text-slate-900">„Der Hund rennt über die“</strong> → erzeugt automatisch <strong>4 Übungsaufgaben</strong> gleichzeitig:</div>
+  <div class="space-y-1 font-mono text-[11px]">
+    <div class="flex items-center gap-2">
+      <span class="px-2 py-0.5 rounded bg-white border border-slate-300 w-44">Der</span>
+      <span class="text-slate-400">→</span>
+      <span class="px-2 py-0.5 rounded bg-red-50 border border-red-200 text-red-900 font-semibold">Hund</span>
+    </div>
+    <div class="flex items-center gap-2">
+      <span class="px-2 py-0.5 rounded bg-white border border-slate-300 w-44">Der Hund</span>
+      <span class="text-slate-400">→</span>
+      <span class="px-2 py-0.5 rounded bg-red-50 border border-red-200 text-red-900 font-semibold">rennt</span>
+    </div>
+    <div class="flex items-center gap-2">
+      <span class="px-2 py-0.5 rounded bg-white border border-slate-300 w-44">Der Hund rennt</span>
+      <span class="text-slate-400">→</span>
+      <span class="px-2 py-0.5 rounded bg-red-50 border border-red-200 text-red-900 font-semibold">über</span>
+    </div>
+    <div class="flex items-center gap-2">
+      <span class="px-2 py-0.5 rounded bg-white border border-slate-300 w-44">Der Hund rennt über</span>
+      <span class="text-slate-400">→</span>
+      <span class="px-2 py-0.5 rounded bg-red-50 border border-red-200 text-red-900 font-semibold">die</span>
+    </div>
+  </div>
+</div>
+
+- **Textstücke (Fenster) &amp; Batches:** Langer Text wird in gleich kurze Stücke geschnitten; mehrere Stücke laufen parallel durch das Modell.
+- **Sauber trennen (90 / 10):** Zuerst Übungs- und Prüfungstext trennen, erst danach schneiden — sonst landet derselbe Satz in beiden Teilen.
+
+</div>
+<div>
+  <LlmArchitecture :step="8" />
+</div>
+</div>
+
+<!--
+Grundlage: Kapitel 2 (DataLoader, crates/training/src/dataset.rs).
+
+Tonspur-Leitfaden:
+- Häufige Frage von Entwicklern: „Wer labelt denn Millionen Sätze für ein LLM?“
+  Antwort: Niemand! Beim Self-Supervised Learning ist der Rohtext selbst die Lösung.
+- Jedes Fenster wird um genau 1 Token nach links verschoben:
+  Position 0 sieht „Der“ → soll „Hund“ vorhersagen.
+  Position 1 sieht „Der Hund“ → soll „rennt“ vorhersagen (dank Masked Attention).
+- Wichtig für saubere Evaluation: Erst den Token-Strom aufteilen (z. B. 90/10),
+  erst danach Fenster bilden, damit kein Satz halb im Training und halb in der
+  Validierung landet.
+-->
+
+---
+
+<PhaseBadge phase="training" />
+<SourceFooter chapter="Kap. 8" code="crates/training/src/loss.rs" />
+
+# Fehler messen: Cross-Entropy-Loss
+<div class="text-sm text-slate-500 -mt-3 mb-1">Der Loss prüft nur die Wahrscheinlichkeit für das echte Zieltoken — selbstbewusst falsch wird hart bestraft.</div>
+
+<div class="grid grid-cols-[1.12fr_0.88fr] gap-5 items-center">
+<div class="text-sm leading-snug space-y-2.5">
+
+<div class="text-xs text-slate-600">
+  Zieltoken aus dem Text: <strong>„rennt“</strong> · Formel: <code class="text-red-800">Loss = −ln(p)</code> <span class="text-slate-500">(illustrativ)</span>
+</div>
+
+<div class="space-y-1.5 text-xs">
+  <div class="grid grid-cols-[1fr_72px_115px] items-center gap-2 p-2 rounded bg-emerald-50 border border-emerald-200">
+    <div><strong>p(„rennt“) = 90 %</strong></div>
+    <div class="font-mono font-bold text-emerald-800 text-right">0,11</div>
+    <div class="text-emerald-800">fast perfekt</div>
+  </div>
+  <div class="grid grid-cols-[1fr_72px_115px] items-center gap-2 p-2 rounded bg-amber-50 border border-amber-200">
+    <div><strong>p(„rennt“) = 50 %</strong></div>
+    <div class="font-mono font-bold text-amber-800 text-right">0,69</div>
+    <div class="text-amber-800">unsicher</div>
+  </div>
+  <div class="grid grid-cols-[1fr_72px_115px] items-center gap-2 p-2 rounded bg-red-50 border border-red-200">
+    <div><strong>p(„rennt“) = 5 %</strong></div>
+    <div class="font-mono font-bold text-red-800 text-right">3,00</div>
+    <div class="text-red-800">starker Fehler</div>
+  </div>
+  <div class="grid grid-cols-[1fr_72px_115px] items-center gap-2 p-2 rounded bg-slate-100 border border-slate-300">
+    <div><strong>Zufallsstart</strong> (1 / 50.257)</div>
+    <div class="font-mono font-bold text-slate-800 text-right">≈ 10,8</div>
+    <div class="text-slate-600">untrainiertes Modell</div>
+  </div>
+</div>
+
+- **Eine Zahl für alles:** Der Loss wird über **alle Positionen im Fenster** und **alle Fenster im Batch** gemittelt.
+- **Ziel beim Training:** Diese eine Zahl Schritt für Schritt kleiner machen.
+
+</div>
+<div>
+  <LlmArchitecture :step="8" />
+</div>
+</div>
+
+<!--
+Grundlage: Kapitel 8 (crates/training/src/loss.rs).
+
+Tonspur-Leitfaden:
+- Warum nicht einfach „richtig = 0, falsch = 1“? Weil das Modell dann nicht merkt,
+  ob es knapp daneben lag (45 %) oder völlig falsch (1 %) — es gäbe keinen glatten
+  Gradienten zum Lernen.
+- Durch −ln(p) steigt die Strafe extrem steil, wenn das Modell beim echten Wort
+  fast 0 % vergibt (selbstbewusst falsch).
+- Schön für die Praxis: Bei 50.257 Vokabeln startet ein zufälliges Modell bei
+  −ln(1 / 50.257) ≈ 10,82 — genau der Startwert (~11), den wir später in den
+  echten Messkurven sehen!
+-->
+
+---
+
+<PhaseBadge phase="training" />
 <SourceFooter chapter="Kap. 8 & Exkurs Ableitungen" code="crates/training/src/step.rs" />
 
 # Backpropagation: Wer hatte Anteil am Fehler?
@@ -732,10 +854,10 @@ Tonspur-Leitfaden:
 <GradientDescentDiagram />
 
 <div class="mt-2 space-y-1 text-sm leading-snug">
-  <div><strong>Welche Funktion?</strong> <strong>Cross-Entropy-Loss</strong>: <code>Gewichte → % für „rennt“ → Fehlerzahl</code> (90 % = klein, 5 % = groß).</div>
-  <div><strong>1. Zufallsstart:</strong> Alle Gewichte starten zufällig.</div>
-  <div><strong>2. Richtung (Gradient):</strong> Liefert <strong>Backpropagation</strong> für jedes Gewicht (höher oder tiefer?).</div>
+  <div><strong>1. Zufallsstart:</strong> Alle Gewichte starten mit zufälligen Zahlen (Loss ≈ 11).</div>
+  <div><strong>2. Richtung (Gradient):</strong> <strong>Backpropagation</strong> liefert für jedes Gewicht die lokale Steigung.</div>
   <div><strong>3. Schritt (Optimizer):</strong> <code class="text-red-800">neu = alt − Lernrate × Gradient</code> — tausendfach wiederholt.</div>
+  <div class="text-xs text-slate-600 pt-0.5">Lernrate zu groß → springt übers Tal · zu klein → lernt ewig.</div>
 </div>
 
 </div>
@@ -750,8 +872,7 @@ Tonspur-Leitfaden:
 Tonspur-Leitfaden für die garantierte Rückfrage „Wie werden Gewichte berechnet /
 auf welcher Funktion?“:
 - Welche Funktion? Die Fehlerfunktion (Cross-Entropy-Loss) als Funktion aller
-  Gewichte bei festem Übungssatz („Der Hund → rennt“): im Kern -ln(p) für das
-  Zielwort (p = 90 % → Loss ≈ 0.11, p = 5 % → Loss ≈ 3.00).
+  Gewichte bei festem Übungssatz („Der Hund → rennt“).
 - Man kennt die gesamte Fehlerlandschaft (Millionen Dimensionen) nicht global,
   aber weil jeder Rechenschritt im Modell differenzierbar ist, liefert
   Backpropagation (Kettenregel via Burn/Autodiff) automatisch die lokale
@@ -760,6 +881,57 @@ auf welcher Funktion?“:
   Füßen, wo es bergab geht.
 - Der Optimizer (z. B. SGD oder Adam) macht pro Schritt nur eine winzige
   Änderung (Lernrate): zu groß = springt übers Tal, zu klein = lernt ewig.
+-->
+
+---
+
+<PhaseBadge phase="training" />
+<SourceFooter chapter="Kap. 14" code="crates/training/src/schedule.rs" />
+
+# Bessere Optimierung: Adam, Schedule &amp; Clipping
+<div class="text-sm text-slate-500 -mt-3 mb-1">Einfaches SGD reicht in der Praxis selten — moderne Optimizer steuern Richtung, Schrittweite und Stabilität.</div>
+
+<div class="grid grid-cols-[1.12fr_0.88fr] gap-5 items-center">
+<div class="text-sm leading-snug space-y-2">
+
+<div class="space-y-1.5 text-xs">
+  <div class="p-2 rounded bg-slate-50 border border-slate-200">
+    <strong>Momentum:</strong> Nimmt Schwung aus früheren Schritten mit — weniger Zickzack im Tal.
+  </div>
+  <div class="p-2 rounded bg-red-50 border border-red-200">
+    <strong>Adam (Standard für LLMs):</strong> Merkt sich Richtung <em>und</em> typische Größenordnung → <strong>eigene Schrittweite pro Gewicht</strong>.
+  </div>
+  <div class="p-2 rounded bg-slate-50 border border-slate-200">
+    <strong>Lernraten-Schedule:</strong> Erst sanft hochfahren (<strong>Warmup</strong>), später absenken zum Feinjustieren.
+  </div>
+  <div class="p-2 rounded bg-slate-50 border border-slate-200">
+    <strong>Gradient Clipping:</strong> Kappt einzelne Ausreißer-Gradienten — Schutz vor instabilen Sprüngen.
+  </div>
+</div>
+
+<div class="p-2 rounded bg-purple-50 border border-purple-200 text-xs text-purple-950">
+  <strong>Folge für Checkpoints:</strong> Adam hat ein <strong>Gedächtnis</strong> (Optimizer-Zustand) — für nahtloses Weitertrainieren reicht das Modell allein nicht.
+</div>
+
+</div>
+<div>
+  <LlmArchitecture :step="9" />
+</div>
+</div>
+
+<!--
+Grundlage: Kapitel 14 (crates/training/src/schedule.rs, crates/training/examples/ch14.rs).
+
+Tonspur-Leitfaden:
+- SGD mit fixer Lernrate behandelt jedes Gewicht gleich — manche Schichten haben
+  aber viel größere Gradienten als andere.
+- Adam führt pro Gewicht zwei laufende Mittelwerte (Schwung + Größenordnung) mit.
+- Warmup verhindert wilde Anfangssprünge bei zufälligen Gewichten; Absenkung
+  (Decay) erlaubt am Ende feine Korrekturen.
+- Wichtig für Ehrlichkeit (wie in Kap. 14 gezeigt): Clipping und Schedules sind
+  Stabilitäts-Werkzeuge, kein automatischer Qualitätsgewinn auf Mini-Läufen.
+- Brücke zu später (last/ Checkpoint): Weil Adam diesen Zustand pro Gewicht
+  mitspeichert, gehört der Optimizer-Zustand in den Resume-Checkpoint.
 -->
 
 ---
@@ -803,6 +975,61 @@ Alle 21 Punkte stammen direkt aus dem dokumentierten Lauf in Kapitel 13
 Fachbegriff: Overfitting. Kleiner Datensatz ist ein Warnsignal, kein allgemeiner
 Beweis; für eine unabhängige Schlussbewertung bräuchte es zusätzlich unberührte
 Testdaten.
+-->
+
+---
+
+<PhaseBadge phase="validation" />
+<SourceFooter chapter="Kap. 17" code="crates/training/examples/ch17.rs" />
+
+# Gegen Overfitting: Regularisierung
+<div class="text-sm text-slate-500 -mt-3 mb-1">Regularisierung bremst das Auswendiglernen — ersetzt aber keine ausreichenden Trainingsdaten.</div>
+
+<div class="grid grid-cols-[1.12fr_0.88fr] gap-5 items-center">
+<div class="text-sm leading-snug space-y-2">
+
+<div class="space-y-1.5 text-xs">
+  <div class="p-2 rounded bg-slate-50 border border-slate-200">
+    <strong>Weight Decay (<code>AdamW</code>):</strong> Zieht Gewichte leicht Richtung 0 → verhindert extrem hochgezogene Einzelgewichte.
+  </div>
+  <div class="p-2 rounded bg-cyan-50 border border-cyan-200">
+    <strong>Dropout (z. B. 20 %):</strong> Blendet im Training zufällig Aktivierungen aus → kein Pfad darf allein auswendig lernen. <strong>Bei Inferenz immer aus!</strong>
+  </div>
+</div>
+
+<div class="p-2.5 rounded-lg bg-white border border-slate-200 text-xs">
+  <div class="font-semibold text-slate-800 mb-1">Gemessen in <code>ch17.rs</code> (8 Fenster, 240 Updates, Ø 3 Seeds):</div>
+  <div class="grid grid-cols-[1fr_54px_54px] gap-y-0.5 text-[11px] font-mono">
+    <span class="font-sans text-slate-500">Variante</span><span class="text-right text-blue-700 font-sans font-semibold">Train</span><span class="text-right text-red-700 font-sans font-semibold">Val</span>
+    <span class="font-sans">Ohne Regularisierung</span><span class="text-right">0,007</span><span class="text-right text-red-700 font-bold">28,6</span>
+    <span class="font-sans">AdamW (Weight Decay)</span><span class="text-right">0,020</span><span class="text-right">20,8</span>
+    <span class="font-sans">Dropout 0,2</span><span class="text-right">0,062</span><span class="text-right">15,8</span>
+    <span class="font-sans font-semibold">Weight Decay + Dropout</span><span class="text-right">0,092</span><span class="text-right text-emerald-700 font-bold">14,6</span>
+  </div>
+</div>
+
+<div class="text-xs text-slate-600">
+  <strong>Grenze:</strong> Bremst Overfitting spürbar, <em>beseitigt</em> es bei zu wenig Daten aber nicht → zusätzlich früh stoppen (<code>best/</code>).
+</div>
+
+</div>
+<div>
+  <LlmArchitecture :step="10" />
+</div>
+</div>
+
+<!--
+Grundlage: Kapitel 17 (crates/training/examples/ch17.rs).
+
+Tonspur-Leitfaden:
+- Warum steigt der Validierungs-Loss ohne Regularisierung sogar auf 28,6 (viel
+  schlechter als Zufall ~11)? Weil das Modell nach Auswendiglernen bei falschen
+  Tokens extrem selbstbewusst ist — und −ln(p) bestraft das gnadenlos.
+- Dropout-Wichtigpunkt für Entwickler: Train-Modus vs. Eval-Modus! Im Training
+  werden zufällig Werte auf 0 gesetzt; bei Validierung und Inferenz ist Dropout
+  abgeschaltet, damit das Modell deterministisch und voll leistungsfähig arbeitet.
+- Ehrliche Einordnung: Auch 14,6 ist noch schlechter als der Startwert (~11,1) —
+  Regularisierung gewinnt Zeit, ersetzt aber nicht mehr Daten oder Early Stopping.
 -->
 
 ---
