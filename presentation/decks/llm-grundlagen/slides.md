@@ -679,7 +679,7 @@ wären sprachlich oft genauso sinnvoll.
 <div class="text-sm leading-snug space-y-2.5">
 
 <div class="p-3 rounded-lg bg-slate-50 border border-slate-200 space-y-2 text-xs">
-  <div class="font-semibold text-slate-900">Kein manuelles Labeling — der Text ist selbst die Lösung:</div>
+  <div class="font-semibold text-slate-900">Self-Supervised Learning — der Text ist selbst die Lösung (kein manuelles Labeling):</div>
   <div class="text-[11px] text-slate-600">Textstück: <strong class="text-slate-900">„Der Hund rennt über die“</strong> → erzeugt automatisch <strong>4 Übungsaufgaben</strong> gleichzeitig:</div>
   <div class="space-y-1 font-mono text-[11px]">
     <div class="flex items-center gap-2">
