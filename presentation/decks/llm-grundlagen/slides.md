@@ -680,7 +680,7 @@ wären sprachlich oft genauso sinnvoll.
 
 <div class="p-3 rounded-lg bg-slate-50 border border-slate-200 space-y-2 text-xs">
   <div class="font-semibold text-slate-900">Self-Supervised Learning — der Text ist selbst die Lösung (kein manuelles Labeling):</div>
-  <div class="text-[11px] text-slate-600">Textstück: <strong class="text-slate-900">„Der Hund rennt über die“</strong> → erzeugt automatisch <strong>4 Übungsaufgaben</strong> gleichzeitig:</div>
+  <div class="text-[11px] text-slate-600">Token-Fenster: <strong class="text-slate-900">„Der Hund rennt über die“</strong> → erzeugt automatisch <strong>4 Übungsaufgaben</strong> gleichzeitig:</div>
   <div class="space-y-1 font-mono text-[11px]">
     <div class="flex items-center gap-2">
       <span class="px-2 py-0.5 rounded bg-white border border-slate-300 w-44">Der</span>
@@ -705,8 +705,11 @@ wären sprachlich oft genauso sinnvoll.
   </div>
 </div>
 
-- **Textstücke (Fenster) &amp; Batches:** Langer Text wird in gleich kurze Stücke geschnitten; mehrere Stücke laufen parallel durch das Modell.
-- **Sauber trennen (90 / 10):** Zuerst Übungs- und Prüfungstext trennen, erst danach schneiden — sonst landet derselbe Satz in beiden Teilen.
+<div class="text-xs leading-snug space-y-1.5">
+  <div>• <strong>Sauber trennen (90 / 10):</strong> Nach dem Tokenizer den <strong>Token-Strom</strong> zuerst in Trainings- und Prüfungs-Tokens trennen — sonst landet derselbe Satz in beiden Teilen.</div>
+  <div>• <strong>Fenster (Kontextlänge):</strong> Das Modell verarbeitet nie das ganze Buch auf einmal, sondern immer kurze Ausschnitte fester Länge (z. B. 8 Tokens).</div>
+  <div>• <strong>Batches:</strong> Mehrere Fenster gleichzeitig → schneller und stabilere Gewichts-Updates als bei Einzelsätzen.</div>
+</div>
 
 </div>
 <div>
@@ -737,37 +740,16 @@ Tonspur-Leitfaden:
 <div class="text-sm text-slate-500 -mt-3 mb-1">Der Loss prüft nur die Wahrscheinlichkeit für das echte Zieltoken — selbstbewusst falsch wird hart bestraft.</div>
 
 <div class="grid grid-cols-[1.12fr_0.88fr] gap-5 items-center">
-<div class="text-sm leading-snug space-y-2.5">
+<div class="text-sm leading-snug space-y-2">
 
-<div class="text-xs text-slate-600">
-  Zieltoken aus dem Text: <strong>„rennt“</strong> · Formel: <code class="text-red-800">Loss = −ln(p)</code> <span class="text-slate-500">(illustrativ)</span>
+<CrossEntropyChart />
+
+<div class="space-y-1 text-xs leading-snug">
+  <div><strong>Was ist <code>p</code>?</strong> Softmax macht aus Logits Wahrscheinlichkeiten; <code>p</code> ist der Wert für genau das echte Zieltoken (z. B. <strong>„rennt“</strong>).</div>
+  <div><strong>Warum <code>−ln(p)</code>?</strong> Für <code>p</code> zwischen 0 und 1 ist <code>ln(p)</code> negativ — das <strong>Minus</strong> macht daraus eine positive Fehlerzahl (<code>100 % → 0</code>).</div>
+  <div><strong>Warum nicht <code>1 − p</code>?</strong> Der Logarithmus bestraft „selbstbewusst falsch“ extrem stark — und liefert beim Zufallsstart <code>≈ 10,8</code>.</div>
+  <div class="text-slate-600 pt-0.5"><strong>Gesamt-Loss:</strong> Mittelwert über alle Positionen im Fenster und alle Fenster im Batch.</div>
 </div>
-
-<div class="space-y-1.5 text-xs">
-  <div class="grid grid-cols-[1fr_72px_115px] items-center gap-2 p-2 rounded bg-emerald-50 border border-emerald-200">
-    <div><strong>p(„rennt“) = 90 %</strong></div>
-    <div class="font-mono font-bold text-emerald-800 text-right">0,11</div>
-    <div class="text-emerald-800">fast perfekt</div>
-  </div>
-  <div class="grid grid-cols-[1fr_72px_115px] items-center gap-2 p-2 rounded bg-amber-50 border border-amber-200">
-    <div><strong>p(„rennt“) = 50 %</strong></div>
-    <div class="font-mono font-bold text-amber-800 text-right">0,69</div>
-    <div class="text-amber-800">unsicher</div>
-  </div>
-  <div class="grid grid-cols-[1fr_72px_115px] items-center gap-2 p-2 rounded bg-red-50 border border-red-200">
-    <div><strong>p(„rennt“) = 5 %</strong></div>
-    <div class="font-mono font-bold text-red-800 text-right">3,00</div>
-    <div class="text-red-800">starker Fehler</div>
-  </div>
-  <div class="grid grid-cols-[1fr_72px_115px] items-center gap-2 p-2 rounded bg-slate-100 border border-slate-300">
-    <div><strong>Zufallsstart</strong> (1 / 50.257)</div>
-    <div class="font-mono font-bold text-slate-800 text-right">≈ 10,8</div>
-    <div class="text-slate-600">untrainiertes Modell</div>
-  </div>
-</div>
-
-- **Eine Zahl für alles:** Der Loss wird über **alle Positionen im Fenster** und **alle Fenster im Batch** gemittelt.
-- **Ziel beim Training:** Diese eine Zahl Schritt für Schritt kleiner machen.
 
 </div>
 <div>
