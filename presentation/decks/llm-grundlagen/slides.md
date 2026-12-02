@@ -958,33 +958,15 @@ Testdaten.
 <SourceFooter chapter="Kap. 17" code="crates/training/examples/ch17.rs" />
 
 # Gegen Overfitting: Regularisierung
-<div class="text-sm text-slate-500 -mt-3 mb-1">Regularisierung bremst das Auswendiglernen — ersetzt aber keine ausreichenden Trainingsdaten.</div>
+<div class="text-sm text-slate-500 -mt-3 mb-1">Zwei gezielte Bremsen gegen Auswendiglernen — und ihr gemessener Effekt am Mini-Modell.</div>
 
 <div class="grid grid-cols-[1.12fr_0.88fr] gap-5 items-center">
 <div class="text-sm leading-snug space-y-2">
 
-<div class="space-y-1.5 text-xs">
-  <div class="p-2 rounded bg-slate-50 border border-slate-200">
-    <strong>Weight Decay (<code>AdamW</code>):</strong> Zieht Gewichte leicht Richtung 0 → verhindert extrem hochgezogene Einzelgewichte.
-  </div>
-  <div class="p-2 rounded bg-cyan-50 border border-cyan-200">
-    <strong>Dropout (z. B. 20 %):</strong> Blendet im Training zufällig Aktivierungen aus → kein Pfad darf allein auswendig lernen. <strong>Bei Inferenz immer aus!</strong>
-  </div>
-</div>
+<RegularizationDiagram />
 
-<div class="p-2.5 rounded-lg bg-white border border-slate-200 text-xs">
-  <div class="font-semibold text-slate-800 mb-1">Gemessen in <code>ch17.rs</code> (8 Fenster, 240 Updates, Ø 3 Seeds):</div>
-  <div class="grid grid-cols-[1fr_54px_54px] gap-y-0.5 text-[11px] font-mono">
-    <span class="font-sans text-slate-500">Variante</span><span class="text-right text-blue-700 font-sans font-semibold">Train</span><span class="text-right text-red-700 font-sans font-semibold">Val</span>
-    <span class="font-sans">Ohne Regularisierung</span><span class="text-right">0,007</span><span class="text-right text-red-700 font-bold">28,6</span>
-    <span class="font-sans">AdamW (Weight Decay)</span><span class="text-right">0,020</span><span class="text-right">20,8</span>
-    <span class="font-sans">Dropout 0,2</span><span class="text-right">0,062</span><span class="text-right">15,8</span>
-    <span class="font-sans font-semibold">Weight Decay + Dropout</span><span class="text-right">0,092</span><span class="text-right text-emerald-700 font-bold">14,6</span>
-  </div>
-</div>
-
-<div class="text-xs text-slate-600">
-  <strong>Grenze:</strong> Bremst Overfitting spürbar, <em>beseitigt</em> es bei zu wenig Daten aber nicht → zusätzlich früh stoppen (<code>best/</code>).
+<div class="p-2 rounded bg-cyan-50 border border-cyan-200 text-xs text-cyan-950">
+  <strong>Merksatz:</strong> Regularisierung halbiert hier den Validierungsfehler — ersetzt aber keine ausreichenden Trainingsdaten.
 </div>
 
 </div>
