@@ -500,7 +500,7 @@ const activeClassFor = (steps: number[]) =>
             :stroke-width="strokeWidthFor([10])"
           />
           <text x="349" y="243" text-anchor="middle" class="t-title" fill="#155e75">Validierung</text>
-          <text x="349" y="260" text-anchor="middle" class="t-sub" fill="#164e63">Prüfungstexte</text>
+          <text x="349" y="260" text-anchor="middle" class="t-sub" fill="#164e63">Validierungs-Tokens</text>
           <text x="349" y="276" text-anchor="middle" class="t-sub" fill="#164e63">Fehler messen</text>
           <text x="349" y="294" text-anchor="middle" class="t-tiny-bold" fill="#155e75">Gewichte fest · kein Update</text>
         </g>
@@ -547,7 +547,7 @@ const activeClassFor = (steps: number[]) =>
             text-anchor="middle"
             class="t-tiny"
             :fill="step === 12 ? '#047857' : '#5b21b6'"
-          >Anwenden (bester Prüffehler)</text>
+          >Anwenden (bester Val-Loss)</text>
         </g>
       </g>
     </svg>

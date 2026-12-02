@@ -42,7 +42,7 @@ const xTicks = [0, 5, 10, 16, 20]
 </script>
 
 <template>
-  <svg viewBox="0 0 420 220" class="loss-chart-svg" role="img" aria-label="Trainings- und Prüfungsfehler über 20 Durchläufe">
+  <svg viewBox="0 0 420 220" class="loss-chart-svg" role="img" aria-label="Trainings- und Validierungs-Loss über 20 Epochen">
     <!-- Overfitting zone after epoch 16 -->
     <rect
       :x="bestX"
@@ -57,7 +57,7 @@ const xTicks = [0, 5, 10, 16, 20]
       text-anchor="middle"
       class="lc-warn"
     >
-      schlechter
+      Overfitting
     </text>
 
     <!-- Horizontal grid lines -->
@@ -97,7 +97,7 @@ const xTicks = [0, 5, 10, 16, 20]
       </text>
     </g>
     <text :x="padLeft + (width - padLeft - padRight) / 2" :y="height - 4" text-anchor="middle" class="lc-axis">
-      Durchlauf (Epoche)
+      Epoche
     </text>
     <text x="12" :y="padTop + (height - padTop - padBottom) / 2" text-anchor="middle" class="lc-axis" :transform="`rotate(-90 12 ${padTop + (height - padTop - padBottom) / 2})`">
       Fehler (Loss)
@@ -118,19 +118,20 @@ const xTicks = [0, 5, 10, 16, 20]
     <polyline :points="trainPoints" fill="none" stroke="#2563eb" stroke-width="2.3" stroke-linejoin="round" />
     <polyline :points="valPoints" fill="none" stroke="#dc2626" stroke-width="2.3" stroke-linejoin="round" />
 
-    <!-- Best point marker -->
+    <!-- Best point marker & clean callout -->
+    <line :x1="bestX - 6" :y1="bestY - 26" :x2="bestX" :y2="bestY - 5" stroke="#0d9488" stroke-width="1.1" />
     <circle :cx="bestX" :cy="bestY" r="4.5" fill="#0d9488" stroke="#ffffff" stroke-width="1.5" />
-    <text :x="bestX - 8" :y="bestY - 12" text-anchor="end" class="lc-best">
-      Bester Stand: Epoche 16 (6.66)
+    <text :x="bestX - 8" :y="bestY - 30" text-anchor="end" class="lc-best">
+      Bester Stand: Epoche 16 (6,66)
     </text>
 
     <!-- Legend -->
-    <g transform="translate(170, 26)">
-      <rect x="0" y="0" width="122" height="38" rx="6" fill="#ffffff" stroke="#e2e8f0" stroke-width="1" />
+    <g transform="translate(160, 26)">
+      <rect x="0" y="0" width="146" height="38" rx="6" fill="#ffffff" stroke="#e2e8f0" stroke-width="1" />
       <line x1="8" y1="13" x2="24" y2="13" stroke="#2563eb" stroke-width="2.3" />
-      <text x="30" y="16.5" class="lc-legend">Übungsdaten</text>
+      <text x="30" y="16.5" class="lc-legend">Training (90 %)</text>
       <line x1="8" y1="28" x2="24" y2="28" stroke="#dc2626" stroke-width="2.3" />
-      <text x="30" y="31.5" class="lc-legend">Prüfungsdaten</text>
+      <text x="30" y="31.5" class="lc-legend">Validierung (10 %)</text>
     </g>
   </svg>
 </template>
@@ -139,7 +140,7 @@ const xTicks = [0, 5, 10, 16, 20]
 .loss-chart-svg {
   width: 100%;
   height: auto;
-  font-family: Arial, sans-serif;
+  font-family: ui-sans-serif, system-ui, -apple-system, sans-serif;
 }
 
 .lc-tick {

@@ -706,7 +706,7 @@ wären sprachlich oft genauso sinnvoll.
 </div>
 
 <div class="text-xs leading-snug space-y-1.5">
-  <div>• <strong>Sauber trennen (90 / 10):</strong> Nach dem Tokenizer den <strong>Token-Strom</strong> zuerst in Trainings- und Prüfungs-Tokens trennen — sonst landet derselbe Satz in beiden Teilen.</div>
+  <div>• <strong>Sauber trennen (90 / 10):</strong> Nach dem Tokenizer den <strong>Token-Strom</strong> zuerst in Trainings- und Validierungs-Tokens trennen — sonst landet derselbe Satz in beiden Teilen.</div>
   <div>• <strong>Fenster (Kontextlänge):</strong> Das Modell verarbeitet nie das ganze Buch auf einmal, sondern immer kurze Ausschnitte fester Länge (z. B. 8 Tokens).</div>
   <div>• <strong>Batches:</strong> Mehrere Fenster gleichzeitig → schneller und stabilere Gewichts-Updates als bei Einzelsätzen.</div>
 </div>
@@ -915,21 +915,21 @@ Tonspur-Leitfaden:
 <SourceFooter chapter="Kap. 9 & 13" code="crates/training/src/runner.rs" />
 
 # Lernen oder Auswendiglernen?
-<div class="text-sm text-slate-500 -mt-3 mb-1">Prüfungstexte zeigen, ob das Modell echte Muster lernt oder nur Übungstexte auswendig paukt.</div>
+<div class="text-sm text-slate-500 -mt-3 mb-1">Die 10 % Validierungs-Tokens zeigen, ob das Modell echte Muster lernt oder nur auswendig paukt.</div>
 
 <div class="grid grid-cols-[1.12fr_0.88fr] gap-5 items-center">
 <div>
 
-<div class="p-1.5 px-2.5 rounded bg-cyan-50 border border-cyan-200 text-xs leading-snug mb-1">
-  <strong>Schulprüfung-Prinzip:</strong> Prüfungstexte bleiben fürs Lernen <strong>beiseite</strong>. <span class="text-cyan-900"><strong>1 Epoche</strong> = 1× alle Übungstexte durch.</span>
+<div class="p-2 px-2.5 rounded bg-cyan-50 border border-cyan-200 text-xs leading-snug mb-1">
+  <strong>1 Epoche</strong> = 1× alle Trainings-Tokens durch. Bei der <strong>Validierung</strong> bleiben die Gewichte eingefroren — es wird nur der Loss gemessen.
 </div>
 
 <LossCurveChart />
 
-<div class="text-sm leading-snug space-y-1 mt-1.5">
-  <div>• <strong>Bis Durchlauf 16:</strong> <strong class="text-blue-700">Übung</strong> &amp; <strong class="text-red-700">Prüfung</strong> sinken → echte Muster.</div>
-  <div>• <strong>Ab Durchlauf 16:</strong> <strong class="text-blue-700">Übung</strong> besser, <strong class="text-red-700">Prüfung</strong> schlechter → <strong>Auswendiglernen</strong>.</div>
-  <div>• <strong>Folge:</strong> Stand <strong>16</strong> behalten (beste Prüfung), nicht Stand 20.</div>
+<div class="text-xs leading-snug space-y-1 mt-1.5">
+  <div>• <strong>Bis Epoche 16:</strong> <strong class="text-blue-700">Training</strong> &amp; <strong class="text-red-700">Validierung</strong> sinken (Start ~11,2 → 6,66) → echte Muster.</div>
+  <div>• <strong>Ab Epoche 16:</strong> <strong class="text-blue-700">Training</strong> besser, <strong class="text-red-700">Validierung</strong> schlechter → <strong>Overfitting</strong>.</div>
+  <div>• <strong>Folge:</strong> Stand aus <strong>Epoche 16</strong> behalten (bester Validierungs-Loss), nicht Epoche 20.</div>
 </div>
 
 </div>
@@ -1013,7 +1013,7 @@ Tonspur-Leitfaden:
 <SourceFooter chapter="Kap. 17–18" code="crates/training/src/checkpoint.rs" />
 
 # Zwei Speicherstände — zwei Zwecke
-<div class="text-sm text-slate-500 -mt-3 mb-1">Weil Training und Prüfung auseinanderlaufen, speichern wir last/ zum Weiterlernen und best/ zum Anwenden.</div>
+<div class="text-sm text-slate-500 -mt-3 mb-1">Weil Training und Validierung auseinanderlaufen, speichern wir last/ zum Weiterlernen und best/ zum Anwenden.</div>
 
 <div class="grid grid-cols-[1.05fr_0.95fr] gap-5 items-center">
 <div class="text-sm leading-snug space-y-3">
@@ -1025,7 +1025,7 @@ Tonspur-Leitfaden:
   </div>
   <div class="p-3.5 rounded-lg bg-emerald-50 border border-emerald-200">
     <div class="font-bold text-emerald-900"><code>best/</code> — Anwenden (z. B. Epoche 16)</div>
-    <div class="text-xs text-slate-700 mt-1">Speichert den Stand mit dem kleinsten Prüfungsfehler — diesen laden wir für die Textgenerierung.</div>
+    <div class="text-xs text-slate-700 mt-1">Speichert den Stand mit dem kleinsten Validierungs-Loss — diesen laden wir für die Textgenerierung.</div>
   </div>
 </div>
 
