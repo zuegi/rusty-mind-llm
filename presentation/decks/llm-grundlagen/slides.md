@@ -870,29 +870,22 @@ auf welcher Funktion?“:
 <PhaseBadge phase="training" />
 <SourceFooter chapter="Kap. 14" code="crates/training/src/schedule.rs" />
 
-# Bessere Optimierung: Adam, Schedule &amp; Clipping
-<div class="text-sm text-slate-500 -mt-3 mb-1">Einfaches SGD reicht in der Praxis selten — moderne Optimizer steuern Richtung, Schrittweite und Stabilität.</div>
+# Warum eine feste Schrittweite nicht reicht
+<div class="text-sm text-slate-500 -mt-3 mb-1">„Bergab im Nebel“ hat drei typische Praxisprobleme — moderne Optimizer lösen sie gezielt.</div>
 
 <div class="grid grid-cols-[1.12fr_0.88fr] gap-5 items-center">
 <div class="text-sm leading-snug space-y-2">
 
-<div class="space-y-1.5 text-xs">
-  <div class="p-2 rounded bg-slate-50 border border-slate-200">
-    <strong>Momentum:</strong> Nimmt Schwung aus früheren Schritten mit — weniger Zickzack im Tal.
-  </div>
-  <div class="p-2 rounded bg-red-50 border border-red-200">
-    <strong>Adam (Standard für LLMs):</strong> Merkt sich Richtung <em>und</em> typische Größenordnung → <strong>eigene Schrittweite pro Gewicht</strong>.
-  </div>
-  <div class="p-2 rounded bg-slate-50 border border-slate-200">
-    <strong>Lernraten-Schedule:</strong> Erst sanft hochfahren (<strong>Warmup</strong>), später absenken zum Feinjustieren.
-  </div>
-  <div class="p-2 rounded bg-slate-50 border border-slate-200">
-    <strong>Gradient Clipping:</strong> Kappt einzelne Ausreißer-Gradienten — Schutz vor instabilen Sprüngen.
-  </div>
+<OptimizerProblemsDiagram />
+
+<div class="space-y-1 text-xs leading-snug">
+  <div><strong>1. Adam:</strong> Merkt sich Richtung &amp; Größenordnung → <strong>eigenes Tempo pro Gewicht</strong> statt Zickzack.</div>
+  <div><strong>2. Lernraten-Plan:</strong> Erst vorsichtig hochfahren (<strong>Warmup</strong>), später absenken für Feinarbeit.</div>
+  <div><strong>3. Gradient Clipping:</strong> Kappt einzelne Ausreißer-Gradienten auf eine feste Obergrenze.</div>
 </div>
 
 <div class="p-2 rounded bg-purple-50 border border-purple-200 text-xs text-purple-950">
-  <strong>Folge für Checkpoints:</strong> Adam hat ein <strong>Gedächtnis</strong> (Optimizer-Zustand) — für nahtloses Weitertrainieren reicht das Modell allein nicht.
+  <strong>Merksatz:</strong> Adam + Lernraten-Plan + Clipping sind das Standard-Set moderner LLMs — stabilisieren das Training, ersetzen aber keine Daten.
 </div>
 
 </div>
@@ -1028,7 +1021,7 @@ Tonspur-Leitfaden:
 <div class="space-y-3 text-sm">
   <div class="p-3.5 rounded-lg bg-purple-50 border border-purple-200">
     <div class="font-bold text-purple-900"><code>last/</code> — Weitertrainieren (z. B. Epoche 20)</div>
-    <div class="text-xs text-slate-700 mt-1">Speichert den letzten Stand inklusive Lernzustand, um später nahtlos weiterzumachen.</div>
+    <div class="text-xs text-slate-700 mt-1">Speichert den letzten Stand inklusive <strong>Adam-Zustand</strong> (Verlauf pro Gewicht), um später nahtlos weiterzumachen.</div>
   </div>
   <div class="p-3.5 rounded-lg bg-emerald-50 border border-emerald-200">
     <div class="font-bold text-emerald-900"><code>best/</code> — Anwenden (z. B. Epoche 16)</div>
