@@ -45,19 +45,78 @@ Titel: rusty-mind-llm — Ein eigenes kleines Sprachmodell von Grund auf in Rust
 layout: default
 ---
 
+<PhaseBadge phase="overview" label="Überblick" />
+<SourceFooter chapter="Kap. 1–18" />
+
+# Was dich heute erwartet
+<div class="text-sm text-slate-500 -mt-3 mb-2">In drei Teilen vom einzelnen Wort zum eigenen kleinen Sprachmodell — ohne Vorwissen und ohne Zauber.</div>
+
+<div class="space-y-3 mt-4">
+  <div class="grid grid-cols-3 gap-4 text-xs leading-snug">
+    <div class="p-3.5 rounded-lg bg-emerald-50 border border-emerald-200 space-y-1.5">
+      <div class="text-[10px] font-bold uppercase tracking-wider text-emerald-700">Teil 1 · Inferenz</div>
+      <div class="text-sm font-bold text-emerald-950">Architektur &amp; Textgenerierung</div>
+      <div class="text-slate-700 space-y-1 pt-1">
+        <div>• Tokens, Embeddings &amp; Attention</div>
+        <div>• Transformer-Block &amp; komplettes GPT</div>
+        <div>• Logits, Softmax, Temperatur &amp; Schleife</div>
+      </div>
+    </div>
+    <div class="p-3.5 rounded-lg bg-red-50 border border-red-200 space-y-1.5">
+      <div class="text-[10px] font-bold uppercase tracking-wider text-red-700">Teil 2 · Training</div>
+      <div class="text-sm font-bold text-red-950">Lernen &amp; Regularisierung</div>
+      <div class="text-slate-700 space-y-1 pt-1">
+        <div>• Trainingsbeispiele &amp; Cross-Entropy-Loss</div>
+        <div>• Backpropagation, Adam &amp; Lernrate</div>
+        <div>• Overfitting, Dropout &amp; Checkpoints</div>
+      </div>
+    </div>
+    <div class="p-3.5 rounded-lg bg-indigo-50 border border-indigo-200 space-y-1.5">
+      <div class="text-[10px] font-bold uppercase tracking-wider text-indigo-700">Teil 3 · Fazit &amp; Ausblick</div>
+      <div class="text-sm font-bold text-indigo-950">Praxis, Grenzen &amp; Ausblick</div>
+      <div class="text-slate-700 space-y-1 pt-1">
+        <div>• Echte Ausgabe unseres Mini-Modells</div>
+        <div>• Drei Betriebsmodi als Spickzettel</div>
+        <div>• Was bleibt, Grenzen &amp; Buch-Roadmap</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="p-3.5 rounded-lg bg-slate-900 text-white border border-slate-700 text-xs leading-snug flex items-center justify-between gap-4">
+    <div>
+      <span class="text-[10px] uppercase tracking-wider text-slate-400 font-semibold block mb-0.5">Lernziel</span>
+      <span class="text-sm font-semibold">Nach diesem Vortrag weißt du, was in einem LLM wirklich passiert — und was nicht.</span>
+    </div>
+    <div class="text-[11px] font-mono text-amber-300 shrink-0">rusty-mind-llm · Kap. 1–18</div>
+  </div>
+</div>
+
+<!--
+Kurze 30-Sekunden-Orientierung: 3 klare Blöcke, deren Farben sich oben rechts im PhaseBadge durch das gesamte Deck ziehen.
+-->
+
+---
+layout: default
+---
+
+<PhaseBadge phase="overview" label="Einstieg" />
+<SourceFooter chapter="Kap. 1" />
+
 # Vom Text zum kleinen Sprachmodell
 <div class="text-sm text-slate-500 -mt-3 mb-1">Wie ein Sprachmodell Schritt für Schritt Text fortsetzt — ohne fertige Sätze nachzuschlagen.</div>
 
-<div class="grid grid-cols-[1.1fr_0.9fr] gap-6 items-center">
-<div class="text-sm leading-snug space-y-3">
+<div class="grid grid-cols-[1.12fr_0.88fr] gap-5 items-center">
+<div class="space-y-3">
 
-<div class="p-4 rounded-lg bg-slate-100 border border-slate-300">
-  <div class="text-xs uppercase tracking-wide text-slate-500">Einstiegsfrage</div>
+<div class="p-4 rounded-lg bg-slate-900 text-white border border-slate-700">
+  <div class="text-[11px] uppercase tracking-wide text-slate-400">Einstiegsfrage</div>
   <div class="text-xl font-bold mt-1">Wie geht „Der Hund …“ weiter?</div>
 </div>
 
-- Es gibt mehrere passende Antworten — das Modell **schätzt**, was am ehesten folgt.
-- Es schlägt keine fertigen Sätze aus einer Datenbank nach.
+<div class="p-3 rounded-lg bg-slate-50 border border-slate-200 text-xs leading-snug space-y-1.5 text-slate-800">
+  <div>• <strong>Kein Nachschlagen:</strong> Ein Sprachmodell sucht keine fertigen Sätze aus einer Datenbank.</div>
+  <div>• <strong>Schätzen pro Schritt:</strong> Es berechnet für jedes mögliche nächste Wort eine Wahrscheinlichkeit.</div>
+</div>
 
 </div>
 <div>
@@ -86,7 +145,7 @@ Lernziel: nächste Wort-/Tokenvorhersage, Lernen und Grenzen der Auswertung vers
 <PhaseBadge phase="inference" />
 <SourceFooter chapter="Kap. 2" code="crates/training/src/tokenizer.rs" />
 
-# Schritt 1: Text in Token und Nummern
+# Text in Token und Nummern
 <div class="text-sm text-slate-500 -mt-3 mb-1">Computer können nur rechnen — der Tokenizer übersetzt Text zuerst in Tokens und Nummern (IDs).</div>
 
 <div class="grid grid-cols-[1.1fr_0.9fr] gap-6 items-center">
@@ -124,7 +183,7 @@ Wichtig: Tokenizer und Sprachmodell sind getrennte Bausteine.
 <PhaseBadge phase="inference" />
 <SourceFooter chapter="Kap. 3" code="crates/model/src/embedding.rs" />
 
-# Schritt 2: Jedes Token wird zum Vektor
+# Jedes Token wird zum Vektor
 <div class="text-sm text-slate-500 -mt-3 mb-1">Aus jeder Token-ID plus ihrer Position entsteht ein Zahlenvektor, mit dem das Modell rechnen kann.</div>
 
 <div class="grid grid-cols-[1.1fr_0.9fr] gap-6 items-center">
@@ -574,6 +633,50 @@ Faktentreue.
 Output-Projektion bildet die letzte Zahlenliste auf genau einen Punktwert pro
 bekanntem Wort ab. Bei Greedy-Auswahl (argmax) gewinnt immer der höchste Logit —
 dafür wäre Softmax rechnerisch gar nicht nötig.
+-->
+
+---
+
+<PhaseBadge phase="inference" />
+<SourceFooter chapter="Kap. 16" code="crates/training/src/sampling.rs" />
+
+# Temperatur &amp; Sampling: Wie kreativ darf es sein?
+<div class="text-sm text-slate-500 -mt-3 mb-1">Temperatur und Top-k steuern bei der Inferenz die Wortauswahl — ohne die Modellgewichte zu verändern.</div>
+
+<div class="grid grid-cols-[1.15fr_0.85fr] gap-5 items-center">
+<div class="space-y-2.5">
+
+<TemperatureSamplingDiagram />
+
+<div class="grid grid-cols-2 gap-2.5 text-xs leading-snug">
+  <div class="p-2.5 rounded-lg bg-slate-50 border border-slate-200 space-y-1">
+    <div class="font-bold text-slate-900">Greedy vs. Sampling</div>
+    <div class="text-slate-700"><strong>Greedy (argmax):</strong> immer Platz 1 — reproduzierbar, neigt aber zu Schleifen. <strong>Sampling:</strong> zieht gewichtet.</div>
+  </div>
+  <div class="p-2.5 rounded-lg bg-amber-50 border border-amber-200 space-y-1">
+    <div class="font-bold text-amber-900">Top-k / Top-p</div>
+    <div class="text-slate-700">Schneiden die <strong>unwahrscheinlichen Ausreißer</strong> ab, damit hohe Temperatur keinen Unsinn zieht.</div>
+  </div>
+</div>
+
+<div class="p-2 rounded bg-slate-50 border border-slate-200 text-xs text-slate-800">
+  <strong>Merksatz:</strong> Niedrige Temperatur macht Antworten berechenbarer, aber <strong>nicht faktisch richtiger</strong> — Halluzinationen bleiben möglich.
+</div>
+
+</div>
+<div>
+  <LlmArchitecture :step="6" />
+</div>
+</div>
+
+<!--
+Grundlage: Kapitel 16 (crates/training/src/sampling.rs).
+Temperatur teilt die Logits vor Softmax durch T:
+- T < 1: Unterschiede werden größer → Favorit dominiert stärker.
+- T = 1: normale Softmax-Verteilung (genau die Werte der Vorfolie).
+- T > 1: Verteilung wird flacher → mehr Vielfalt, aber auch mehr Risiko für Unsinn.
+Top-k (z. B. k=3) oder Top-p schneiden den langen Schwanz ab.
+Wichtig für Entwickler & App-Manager: Das ist genau der temperature-Parameter in jeder LLM-API — reine Inferenz, keine Änderung am Modell.
 -->
 
 ---
@@ -1214,16 +1317,24 @@ Für eine unabhängige Schlussbewertung wäre ein unberührter Testdatensatz nö
 # Wie es im Buch weitergeht
 <div class="text-sm text-slate-500 -mt-3 mb-1">Nach dem Basismodell (Kapitel 1–18) folgen im Buch Datenqualität, GPT-2-Import, Chat und Praxis-Einsatz.</div>
 
-<div class="grid grid-cols-[1.1fr_0.9fr] gap-5 items-center">
-<div class="text-sm leading-snug space-y-3">
-
-<div class="space-y-2 text-xs">
-  <div class="p-2.5 rounded bg-slate-50 border border-slate-200"><strong class="text-sm">Bessere Daten &amp; Tempo:</strong> sauberere Texte, unabhängige Tests, Effizienz</div>
-  <div class="p-2.5 rounded bg-slate-50 border border-slate-200"><strong class="text-sm">Fertiges Wissen laden:</strong> echtes vortrainiertes GPT-2 importieren</div>
-  <div class="p-2.5 rounded bg-slate-50 border border-slate-200"><strong class="text-sm">Eigener Chat:</strong> lokal im Terminal und im Browser</div>
-  <div class="p-2.5 rounded bg-slate-50 border border-slate-200"><strong class="text-sm">Praxis-Einsatz:</strong> eigenes Wissen einbinden (RAG), Feinschliff &amp; Betrieb</div>
-</div>
-
+<div class="grid grid-cols-[1.12fr_0.88fr] gap-5 items-center">
+<div class="space-y-2 text-xs leading-snug">
+  <div class="p-2.5 rounded-lg bg-indigo-50 border border-indigo-200">
+    <div class="flex items-center justify-between mb-0.5"><strong class="text-indigo-900">1. Bessere Daten &amp; Tempo</strong><span class="text-[10px] font-semibold text-indigo-700">Kap. 19–20</span></div>
+    <div class="text-slate-700">Sauberere Texte, unabhängige Tests und schnellere Läufe.</div>
+  </div>
+  <div class="p-2.5 rounded-lg bg-purple-50 border border-purple-200">
+    <div class="flex items-center justify-between mb-0.5"><strong class="text-purple-900">2. Fertiges Wissen laden</strong><span class="text-[10px] font-semibold text-purple-700">Kap. 21–22</span></div>
+    <div class="text-slate-700">Echtes vortrainiertes GPT-2 direkt in unsere Architektur importieren.</div>
+  </div>
+  <div class="p-2.5 rounded-lg bg-emerald-50 border border-emerald-200">
+    <div class="flex items-center justify-between mb-0.5"><strong class="text-emerald-900">3. Eigener Chat</strong><span class="text-[10px] font-semibold text-emerald-700">Kap. 23–24</span></div>
+    <div class="text-slate-700">Lokal im Terminal, als HTTP-API und im Browser nutzen.</div>
+  </div>
+  <div class="p-2.5 rounded-lg bg-amber-50 border border-amber-200">
+    <div class="flex items-center justify-between mb-0.5"><strong class="text-amber-900">4. Praxis-Einsatz</strong><span class="text-[10px] font-semibold text-amber-700">Kap. 25–28</span></div>
+    <div class="text-slate-700">Eigenes Wissen (RAG), Feinschliff (Fine-Tuning), Sicherheit &amp; Betrieb.</div>
+  </div>
 </div>
 <div>
   <RoadmapArchitecture />
