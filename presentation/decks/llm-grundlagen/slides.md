@@ -994,21 +994,20 @@ Tonspur-Leitfaden:
 <PhaseBadge phase="overview" label="Checkpoints · Speichern" />
 <SourceFooter chapter="Kap. 17–18" code="crates/training/src/checkpoint.rs" />
 
-# Zwei Speicherstände — zwei Zwecke
-<div class="text-sm text-slate-500 -mt-3 mb-1">Weil Training und Validierung auseinanderlaufen, speichern wir last/ zum Weiterlernen und best/ zum Anwenden.</div>
+# Checkpoints: Warum und was wir speichern
+<div class="text-sm text-slate-500 -mt-3 mb-1">Training kostet Zeit und liegt sonst nur im Arbeitsspeicher — Checkpoints sichern das Ergebnis dauerhaft.</div>
 
-<div class="grid grid-cols-[1.05fr_0.95fr] gap-5 items-center">
-<div class="text-sm leading-snug space-y-3">
+<div class="grid grid-cols-[1.12fr_0.88fr] gap-5 items-center">
+<div class="text-sm leading-snug space-y-2">
 
-<div class="space-y-3 text-sm">
-  <div class="p-3.5 rounded-lg bg-purple-50 border border-purple-200">
-    <div class="font-bold text-purple-900"><code>last/</code> — Weitertrainieren (z. B. Epoche 20)</div>
-    <div class="text-xs text-slate-700 mt-1">Speichert den letzten Stand inklusive <strong>Adam-Zustand</strong> (Verlauf pro Gewicht), um später nahtlos weiterzumachen.</div>
-  </div>
-  <div class="p-3.5 rounded-lg bg-emerald-50 border border-emerald-200">
-    <div class="font-bold text-emerald-900"><code>best/</code> — Anwenden (z. B. Epoche 16)</div>
-    <div class="text-xs text-slate-700 mt-1">Speichert den Stand mit dem kleinsten Validierungs-Loss — diesen laden wir für die Textgenerierung.</div>
-  </div>
+<div class="p-2 rounded bg-slate-50 border border-slate-200 text-xs text-slate-800">
+  <strong>Warum überhaupt speichern?</strong> Ohne Speicherstand sind alle gelernten Gewichte nach Programmende weg — weder <strong>Anwendung</strong> noch <strong>Weiterlernen</strong> nach einer Pause wären möglich.
+</div>
+
+<CheckpointDiagram />
+
+<div class="p-2 rounded bg-purple-50 border border-purple-200 text-xs text-purple-950">
+  <strong>Merksatz:</strong> Ohne Trennung überschreibt Overfitting den besten Stand — und ohne Adam-Zustand startet Weitertrainieren holprig neu.
 </div>
 
 </div>
@@ -1035,26 +1034,45 @@ Technische Details bei Rückfragen:
 <SourceFooter chapter="Kap. 12 & 16" code="crates/training/src/sampling.rs" />
 
 # Was unser kleines Modell wirklich schreibt
-<div class="text-sm text-slate-500 -mt-3 mb-1">Der Ablauf funktioniert End-to-End — doch ohne Größe, Daten und Chat-Training bleiben die Texte simpel.</div>
+<div class="text-sm text-slate-500 -mt-3 mb-1">Die Pipeline funktioniert End-to-End — doch ohne Größe, Daten und Chat-Training bleiben die Texte simpel.</div>
 
-<div class="grid grid-cols-[1.1fr_0.9fr] gap-5 items-center">
-<div>
+<div class="grid grid-cols-[1.12fr_0.88fr] gap-5 items-center">
+<div class="space-y-2">
 
-<div class="text-xs font-semibold uppercase tracking-wide text-emerald-800 mb-1">
-  Echter Test: geladenen <code>best/</code>-Stand anwenden
+<div class="text-xs text-slate-600">
+  Trainingstext im Projekt: englische Kurzgeschichte <strong>„The Verdict“</strong> (Edith Wharton) — ihre Anfangsworte als Prompt:
 </div>
 
-<div class="text-xs mb-1">Vorgegebener Starttext: <code>I HAD always</code></div>
-
-<div class="p-2 rounded bg-slate-100 border border-slate-200 font-mono text-xs mb-2">
-  <div class="font-sans text-slate-500 text-[11px] mb-0.5">Vom Modell erzeugte Fortsetzung:</div>
-  <div class="leading-snug">.<br /><br />""I to-- to I to I to I to I</div>
+<div class="p-2.5 rounded-lg bg-slate-900 text-slate-100 border border-slate-700 text-xs space-y-1.5">
+  <div class="flex items-center justify-between text-[11px] text-slate-400">
+    <span>Echte Ausgabe · geladener <span class="font-mono text-emerald-300">best/</span>-Stand</span>
+    <span>16 neue Tokens (Greedy)</span>
+  </div>
+  <div class="font-mono text-xs leading-relaxed">
+    <span class="px-1.5 py-0.5 rounded bg-emerald-900/70 text-emerald-200 font-semibold">I HAD always</span><span class="text-slate-200">.</span><br />
+    <span class="text-slate-200">""I to-- </span><span class="px-1 rounded bg-amber-500/25 text-amber-200">to I to I to I to I</span>
+  </div>
+  <div class="flex items-center gap-3 text-[10px] text-slate-400 pt-0.5">
+    <span><span class="inline-block w-2 h-2 rounded-sm bg-emerald-500 mr-1"></span>Starttext (Prompt)</span>
+    <span><span class="inline-block w-2 h-2 rounded-sm bg-amber-400 mr-1"></span>Wiederholungsschleife</span>
+  </div>
 </div>
 
-<div class="space-y-1.5 text-sm leading-snug">
-  <div>• <strong>Was man sieht:</strong> echte englische Wörter statt Zufallssalat — aber schnelle Schleifen (<code>to I to I</code>).</div>
-  <div>• <strong>Temperatur:</strong> steuert nur Abwechslung bei der Wortauswahl, <strong>nicht</strong> das Wissen.</div>
-  <div>• <strong>Warum nicht produktiv?</strong> Winziges Modell, wenig Text, <strong>Laptop statt GPU-Cluster</strong> und <strong>kein Chat-Training</strong> (setzt nur Text fort, beantwortet keine Fragen).</div>
+<div class="grid grid-cols-2 gap-2 text-xs leading-snug">
+  <div class="p-2.5 rounded-lg bg-emerald-50 border border-emerald-200 space-y-1">
+    <div class="font-bold text-emerald-900">Was funktioniert</div>
+    <div>• End-to-End: Laden → Generieren</div>
+    <div>• Echte Wörter &amp; Satzzeichen statt Zufallssalat</div>
+  </div>
+  <div class="p-2.5 rounded-lg bg-amber-50 border border-amber-200 space-y-1">
+    <div class="font-bold text-amber-900">Was für „ChatGPT“ fehlt</div>
+    <div>• Größe &amp; Daten (Laptop statt Cluster)</div>
+    <div>• <strong>Chat-Training:</strong> setzt nur fort, antwortet nicht</div>
+  </div>
+</div>
+
+<div class="p-2 rounded bg-slate-50 border border-slate-200 text-xs text-slate-800">
+  <strong>Merksatz:</strong> Temperatur &amp; Sampling steuern nur die Wortauswahl — <strong>Wissen und Sprachqualität</strong> entstehen allein durch Größe, Daten und Training.
 </div>
 
 </div>
@@ -1081,30 +1099,55 @@ bessere Texte noch korrekte Fakten.
 <PhaseBadge phase="overview" />
 <SourceFooter chapter="Kap. 10–18" code="crates/model + crates/training" />
 
-# Vier Begriffe klar getrennt
-<div class="text-sm text-slate-500 -mt-3 mb-1">Modell, Training, Validierung und Inferenz haben im Ablauf vier sauber getrennte Rollen.</div>
+# Drei Betriebsmodi auf einen Blick
+<div class="text-sm text-slate-500 -mt-3 mb-1">Dasselbe Modell läuft in drei Modi — mit klaren Regeln für Gewichte, Dropout und Speicher.</div>
 
-<div class="grid grid-cols-[1.05fr_0.95fr] gap-4 items-center">
-<div>
+<div class="grid grid-cols-[1.15fr_0.85fr] gap-5 items-center">
+<div class="space-y-2.5">
 
-<table class="w-full text-xs border-collapse">
-  <thead>
-    <tr class="border-b-2 border-slate-300 text-left">
-      <th class="py-2 pr-2">Begriff</th>
-      <th class="py-2 pr-2">Modell ändern?</th>
-      <th class="py-2">Wozu?</th>
-    </tr>
-  </thead>
-  <tbody class="divide-y divide-slate-200">
-    <tr><td class="py-2 pr-2 font-bold">Modell</td><td class="py-2 pr-2">enthält Wissen</td><td class="py-2">bewertet mögliche nächste Wörter</td></tr>
-    <tr><td class="py-2 pr-2 font-bold text-red-700">Training</td><td class="py-2 pr-2">ja</td><td class="py-2">Fehler schrittweise senken</td></tr>
-    <tr><td class="py-2 pr-2 font-bold text-cyan-700">Validierung</td><td class="py-2 pr-2">nein (fest)</td><td class="py-2">auf fremdem Text prüfen</td></tr>
-    <tr><td class="py-2 pr-2 font-bold text-emerald-700">Inferenz</td><td class="py-2 pr-2">nein (fest)</td><td class="py-2">fertiges Modell anwenden</td></tr>
-  </tbody>
-</table>
+<div class="rounded-lg border border-slate-200 overflow-hidden bg-white text-[11.5px]">
+  <div class="grid grid-cols-[1.05fr_1fr_0.95fr_1fr] bg-slate-50 border-b border-slate-200 font-bold">
+    <div class="px-2 py-1.5 text-slate-600">Aspekt</div>
+    <div class="px-2 py-1.5 text-red-700 bg-red-50/70">Training</div>
+    <div class="px-2 py-1.5 text-cyan-800 bg-cyan-50/70">Validierung</div>
+    <div class="px-2 py-1.5 text-emerald-800 bg-emerald-50/70">Inferenz</div>
+  </div>
+  <div class="divide-y divide-slate-200">
+    <div class="grid grid-cols-[1.05fr_1fr_0.95fr_1fr] items-center">
+      <div class="px-2 py-1.5 font-semibold text-slate-800">Gewichte</div>
+      <div class="px-2 py-1.5 text-red-800 font-semibold">ändern (Adam)</div>
+      <div class="px-2 py-1.5 text-slate-600">fest</div>
+      <div class="px-2 py-1.5 text-slate-600">fest</div>
+    </div>
+    <div class="grid grid-cols-[1.05fr_1fr_0.95fr_1fr] items-center">
+      <div class="px-2 py-1.5 font-semibold text-slate-800">Backprop</div>
+      <div class="px-2 py-1.5 text-red-800 font-semibold">ja (viel RAM)</div>
+      <div class="px-2 py-1.5 text-slate-600">nein</div>
+      <div class="px-2 py-1.5 text-slate-600">nein</div>
+    </div>
+    <div class="grid grid-cols-[1.05fr_1fr_0.95fr_1fr] items-center">
+      <div class="px-2 py-1.5 font-semibold text-slate-800">Dropout</div>
+      <div class="px-2 py-1.5 text-red-800 font-semibold">an (z. B. 20 %)</div>
+      <div class="px-2 py-1.5 text-cyan-800 font-semibold">aus</div>
+      <div class="px-2 py-1.5 text-emerald-800 font-semibold">aus</div>
+    </div>
+    <div class="grid grid-cols-[1.05fr_1fr_0.95fr_1fr] items-center">
+      <div class="px-2 py-1.5 font-semibold text-slate-800">Ausgabe</div>
+      <div class="px-2 py-1.5 text-slate-700">Loss messen</div>
+      <div class="px-2 py-1.5 text-slate-700">Loss messen</div>
+      <div class="px-2 py-1.5 text-emerald-800 font-semibold">Greedy / Sampling</div>
+    </div>
+    <div class="grid grid-cols-[1.05fr_1fr_0.95fr_1fr] items-center">
+      <div class="px-2 py-1.5 font-semibold text-slate-800">Checkpoint</div>
+      <div class="px-2 py-1.5 text-slate-700">schreibt <code>last/</code></div>
+      <div class="px-2 py-1.5 text-slate-700">wählt <code>best/</code></div>
+      <div class="px-2 py-1.5 text-slate-700">lädt <code>best/</code></div>
+    </div>
+  </div>
+</div>
 
-<div class="mt-4 text-sm text-slate-700">
-  Die vier Rollen sind im Ablauf sauber getrennt — und bleiben es auch in großen LLMs.
+<div class="p-2 rounded bg-amber-50 border border-amber-200 text-xs text-amber-950">
+  <strong>Typischer Praxis-Bug:</strong> Dropout bei Validierung oder Inferenz vergessen auszuschalten → dasselbe Modell liefert zufällig schlechtere Antworten.
 </div>
 
 </div>
@@ -1127,18 +1170,26 @@ zeigen.
 <SourceFooter chapter="Kap. 1–18" />
 
 # Was bleibt — und was nicht
-<div class="text-sm text-slate-500 -mt-3 mb-1">Ein Sprachmodell ist kein Zauber, sondern nachvollziehbare Mechanik — mit klaren Grenzen.</div>
+<div class="text-sm text-slate-500 -mt-3 mb-1">Die zentrale Einordnung nach dem Blick unter die Haube — für Entwicklung und Einsatz im Alltag.</div>
 
-<div class="grid grid-cols-[1.1fr_0.9fr] gap-5 items-center">
-<div class="text-sm leading-snug space-y-3">
+<div class="grid grid-cols-[1.12fr_0.88fr] gap-5 items-center">
+<div class="space-y-2.5">
 
-<div class="p-4 rounded-lg bg-slate-100 border border-slate-300 text-base font-bold text-slate-900">
+<div class="p-3.5 rounded-lg bg-slate-900 text-white border border-slate-700 text-sm font-semibold leading-snug">
   Ein Sprachmodell lernt Textfortsetzung. Ob seine Antworten verlässlich sind, muss man zusätzlich prüfen.
 </div>
 
-- Ein besserer Messwert garantiert **keine** wahren Fakten.
-- Ein funktionierender Prototyp beweist **keine** Produktionstauglichkeit.
-- Die ganze Architektur dahinter ist kein Zauber — sondern ein nachvollziehbarer Ablauf.
+<div class="p-3 rounded-lg bg-emerald-50 border border-emerald-200 text-xs leading-snug space-y-1">
+  <div class="font-bold text-emerald-900">Was bleibt</div>
+  <div>• <strong>Kein Zauber:</strong> Tokens → Transformer → Wahrscheinlichkeiten → Training sind nachvollziehbare Bausteine.</div>
+  <div>• <strong>Selbes Prinzip im Großen:</strong> Moderne LLMs nutzen dieselbe Basis — massiv skaliert und mit Chat-Training.</div>
+</div>
+
+<div class="p-3 rounded-lg bg-amber-50 border border-amber-200 text-xs leading-snug space-y-1">
+  <div class="font-bold text-amber-900">Was ein LLM allein nicht garantiert</div>
+  <div>• <strong>Niedriger Loss ≠ wahre Fakten:</strong> Plausible Fortsetzung kann inhaltlich falsch sein.</div>
+  <div>• <strong>Prototyp ≠ Produktion:</strong> Verlässlicher Einsatz braucht gute Daten, unabhängige Tests und Prüfung.</div>
+</div>
 
 </div>
 <div>
