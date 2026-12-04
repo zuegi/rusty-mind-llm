@@ -6,7 +6,7 @@ style: "background-image: url('/cover-bg.svg')"
 title: rusty-mind-llm — Vom Text zum kleinen Sprachmodell
 info: |
   Ein Lernprojekt in Rust mit Burn, basierend auf Kapitel 1 bis 18.
-  18 Minuten Vortrag und 2 Minuten Fragen.
+  LLM-Grundlagen ohne Vorwissen: Architektur, Training und Grenzen.
 lang: de
 colorSchema: light
 transition: slide-left
@@ -32,12 +32,12 @@ fonts:
 
   <div class="text-sm text-slate-600 space-y-1">
     <div class="font-semibold text-slate-900">René Weishaupt</div>
-    <div class="text-xs text-slate-500">20 Minuten Vortrag · <span class="font-mono text-orange-700">github.com/zuegi/rusty-mind-llm</span></div>
+    <div class="text-xs text-slate-500">LLM-Grundlagen ohne Vorwissen · <span class="font-mono text-orange-700">github.com/zuegi/rusty-mind-llm</span></div>
   </div>
 </div>
 
 <!--
-Startfolie (vor dem eigentlichen Zeitblock / beim Ankommen des Publikums).
+Folie 1/28 · Startfolie (vor dem eigentlichen Zeitblock / beim Ankommen des Publikums).
 Titel: rusty-mind-llm — Ein eigenes kleines Sprachmodell von Grund auf in Rust mit Burn.
 -->
 
@@ -63,12 +63,12 @@ layout: default
       </div>
     </div>
     <div class="p-3.5 rounded-lg bg-red-50 border border-red-200 space-y-1.5">
-      <div class="text-[10px] font-bold uppercase tracking-wider text-red-700">Teil 2 · Training</div>
-      <div class="text-sm font-bold text-red-950">Lernen &amp; Regularisierung</div>
+      <div class="text-[10px] font-bold uppercase tracking-wider text-red-700">Teil 2 · Training &amp; Validierung</div>
+      <div class="text-sm font-bold text-red-950">Lernen &amp; Validierung</div>
       <div class="text-slate-700 space-y-1 pt-1">
         <div>• Trainingsbeispiele &amp; Cross-Entropy-Loss</div>
         <div>• Backpropagation, Adam &amp; Lernrate</div>
-        <div>• Overfitting, Dropout &amp; Checkpoints</div>
+        <div>• Validierung, Overfitting &amp; Checkpoints</div>
       </div>
     </div>
     <div class="p-3.5 rounded-lg bg-indigo-50 border border-indigo-200 space-y-1.5">
@@ -92,7 +92,9 @@ layout: default
 </div>
 
 <!--
-Kurze 30-Sekunden-Orientierung: 3 klare Blöcke, deren Farben sich oben rechts im PhaseBadge durch das gesamte Deck ziehen.
+Folie 2/28 · 0:00–0:45.
+Kurze Orientierung: 3 klare Blöcke, deren Farben sich oben rechts im PhaseBadge durch das gesamte Deck ziehen.
+Kurz auf die Fußzeile links unten hinweisen: heute bewusst kein Code — jede Folie verweist auf das zugehörige Buchkapitel und die Rust-Datei im Repo (QR-Codes am Schluss).
 -->
 
 ---
@@ -125,7 +127,7 @@ layout: default
 </div>
 
 <!--
-0:00–1:00.
+Folie 3/28 · 0:45–2:00.
 
 Etwa 20 Sekunden persönliche Entstehungsgeschichte:
 „Ich habe ursprünglich mit Kotlin angefangen. Für meinen Ansatz fehlten mir
@@ -171,9 +173,9 @@ Lernziel: nächste Wort-/Tokenvorhersage, Lernen und Grenzen der Auswertung vers
 </div>
 
 <!--
-1:00–2:00. Grundlage: Kapitel 1–2.
+Folie 4/28 · 2:00–3:15. Grundlage: Kapitel 1–2.
 
-Die IDs 0 und 1 gehören zu unserer künstlichen Beispieltabelle auf Folie 6.
+Die IDs 0 und 1 gehören zu unserer künstlichen Beispieltabelle auf Folie 12.
 Der echte GPT-2-Tokenizer im Projekt kennt 50.257 verschiedene Tokens.
 Wichtig: Tokenizer und Sprachmodell sind getrennte Bausteine.
 -->
@@ -207,7 +209,7 @@ Wichtig: Tokenizer und Sprachmodell sind getrennte Bausteine.
 </div>
 
 <!--
-2:00–3:00. Grundlage: Kapitel 3.
+Folie 5/28 · 3:15–4:30. Grundlage: Kapitel 3.
 
 Die gezeigten Zahlen sind reine Platzhalter zur Anschauung.
 Embeddings sind kein vorab festgelegter „Bedeutungscode“ — sie starten als
@@ -257,7 +259,7 @@ Im Projekt sind sowohl Token- als auch Positions-Embeddings lernbar.
 </div>
 
 <!--
-3:00–4:15. Grundlage: Kapitel 5 und 6.
+Folie 6/28 · 4:30–6:00. Grundlage: Kapitel 4 und 5.
 
 Tonspur-Leitfaden:
 - Am Beispielsatz zeigen: Das Wort „er“ allein sagt fast nichts. Erst der
@@ -307,7 +309,7 @@ Attention-Messung aus dem Modell). Keine Q/K/V-Formeln im Hauptteil.
 </div>
 
 <!--
-4:00–4:50. Grundlage: Kapitel 5 (crates/model/src/attention.rs).
+Folie 7/28 · 6:00–7:15. Grundlage: Kapitel 5 (crates/model/src/attention.rs).
 
 Tonspur-Leitfaden:
 - Warum waren Transformer 2017 („Attention Is All You Need“) der Durchbruch?
@@ -358,7 +360,7 @@ Tonspur-Leitfaden:
 </div>
 
 <!--
-4:15–5:00. Grundlage: Kapitel 6 (layer_norm.rs, feed_forward.rs).
+Folie 8/28 · 7:15–8:30. Grundlage: Kapitel 6 (layer_norm.rs, feed_forward.rs).
 
 Tonspur-Leitfaden:
 - LayerNorm läuft in rusty-mind-llm jeweils vor Attention und vor Feed-Forward
@@ -405,7 +407,7 @@ Tonspur-Leitfaden:
 </div>
 
 <!--
-5:00–5:35. Grundlage: Kapitel 6 und 7 (transformer_block.rs, gpt.rs).
+Folie 9/28 · 8:30–9:45. Grundlage: Kapitel 6 und 7 (transformer_block.rs, gpt.rs).
 
 Tonspur-Leitfaden:
 - Residual Connection (+): Nach Attention und nach Feed-Forward wird der Input
@@ -455,7 +457,7 @@ Tonspur-Leitfaden:
 </div>
 
 <!--
-5:00–5:35. Grundlage: Kapitel 7 (crates/model/src/gpt.rs).
+Folie 10/28 · 9:45–10:45. Grundlage: Kapitel 7 (crates/model/src/gpt.rs).
 
 Tonspur-Leitfaden:
 - Letzter fehlender Baustein im Modell: Nach N Transformer-Blöcken liegt oben
@@ -519,7 +521,7 @@ Tonspur-Leitfaden:
 </div>
 
 <!--
-5:35–6:15. Grundlage: Kapitel 7 (crates/model/src/gpt.rs) & Kapitel 18.
+Folie 11/28 · 10:45–12:15. Grundlage: Kapitel 7 (crates/model/src/gpt.rs) & Kapitel 18.
 
 Tonspur-Leitfaden:
 - Jetzt Zoom-out: Der gestrichelte Rahmen rechts ist komplett — alle drei
@@ -624,7 +626,7 @@ Tonspur-Leitfaden:
 </div>
 
 <!--
-5:00–6:15. Grundlage: Kapitel 7 und 11.
+Folie 12/28 · 12:15–13:45. Grundlage: Kapitel 7 und 11.
 
 Quellen: Kapitel 7 (Logits: 1.2, -0.4, 0.8, 2.1, 0.3), Kapitel 11 (künstliche
 Worttabelle IDs 0–4: Der, Hund, Katze, rennt, .). Softmax bei Temperatur 1:
@@ -670,7 +672,7 @@ dafür wäre Softmax rechnerisch gar nicht nötig.
 </div>
 
 <!--
-Grundlage: Kapitel 16 (crates/training/src/sampling.rs).
+Folie 13/28 · 13:45–15:15. Grundlage: Kapitel 16 (crates/training/src/sampling.rs).
 Temperatur teilt die Logits vor Softmax durch T:
 - T < 1: Unterschiede werden größer → Favorit dominiert stärker.
 - T = 1: normale Softmax-Verteilung (genau die Werte der Vorfolie).
@@ -727,11 +729,12 @@ Wichtig für Entwickler & App-Manager: Das ist genau der temperature-Parameter i
 </div>
 
 <!--
-6:15–7:00. Grundlage: Kapitel 11 und 16.
+Folie 14/28 · 15:15–16:15. Grundlage: Kapitel 11 und 16.
 
 Die grüne Rückführung links in der Grafik zeigt genau diese Schleife.
 Hinweis bei Rückfragen: Praktische Systeme speichern Zwischenergebnisse
 (KV-Cache), damit nicht alles von Grund auf neu gerechnet werden muss.
+Ende Teil 1 (Inferenz & Architektur) — Übergang zu Teil 2 (Training).
 -->
 
 ---
@@ -762,7 +765,7 @@ Hinweis bei Rückfragen: Praktische Systeme speichern Zwischenergebnisse
 </div>
 
 <!--
-7:00–8:15. Grundlage: Kapitel 2, 4, 8 und 9.
+Folie 15/28 · 16:15–17:30. Grundlage: Kapitel 2, 4, 8 und 9.
 
 Technisch: Cross-Entropy-Loss bewertet die Wahrscheinlichkeit des Zieltokens;
 Gradienten zeigen die Richtung, der Optimizer führt das Gewichtsupdate aus.
@@ -821,7 +824,7 @@ wären sprachlich oft genauso sinnvoll.
 </div>
 
 <!--
-Grundlage: Kapitel 2 (DataLoader, crates/training/src/dataset.rs).
+Folie 16/28 · 17:30–19:00. Grundlage: Kapitel 2 (DataLoader, crates/training/src/dataset.rs).
 
 Tonspur-Leitfaden:
 - Häufige Frage von Entwicklern: „Wer labelt denn Millionen Sätze für ein LLM?“
@@ -861,7 +864,7 @@ Tonspur-Leitfaden:
 </div>
 
 <!--
-Grundlage: Kapitel 8 (crates/training/src/loss.rs).
+Folie 17/28 · 19:00–20:30. Grundlage: Kapitel 8 (crates/training/src/loss.rs).
 
 Tonspur-Leitfaden:
 - Warum nicht einfach „richtig = 0, falsch = 1“? Weil das Modell dann nicht merkt,
@@ -904,7 +907,7 @@ Tonspur-Leitfaden:
 </div>
 
 <!--
-8:00–8:50. Grundlage: Kapitel 8 und Exkurs Ableitungen.
+Folie 18/28 · 20:30–22:00. Grundlage: Kapitel 8 und Exkurs Ableitungen.
 
 Tonspur-Leitfaden:
 - Kernfrage beim Training: Am Ende kennen wir nur den Gesamtfehler (Loss).
@@ -952,7 +955,7 @@ Tonspur-Leitfaden:
 </div>
 
 <!--
-8:15–10:00. Grundlage: Kapitel 8 und 9.
+Folie 19/28 · 22:00–23:30. Grundlage: Kapitel 8 und 9.
 
 Tonspur-Leitfaden für die garantierte Rückfrage „Wie werden Gewichte berechnet /
 auf welcher Funktion?“:
@@ -998,7 +1001,7 @@ auf welcher Funktion?“:
 </div>
 
 <!--
-Grundlage: Kapitel 14 (crates/training/src/schedule.rs, crates/training/examples/ch14.rs).
+Folie 20/28 · 23:30–25:00. Grundlage: Kapitel 14 (crates/training/src/schedule.rs, crates/training/examples/ch14.rs).
 
 Tonspur-Leitfaden:
 - SGD mit fixer Lernrate behandelt jedes Gewicht gleich — manche Schichten haben
@@ -1042,7 +1045,7 @@ Tonspur-Leitfaden:
 </div>
 
 <!--
-10:00–13:00. Grundlage: Kapitel 9 und 13.
+Folie 21/28 · 25:00–26:45. Grundlage: Kapitel 9 und 13.
 
 Alle 21 Punkte stammen direkt aus dem dokumentierten Lauf in Kapitel 13
 (Lernrate 0.05):
@@ -1079,7 +1082,7 @@ Testdaten.
 </div>
 
 <!--
-Grundlage: Kapitel 17 (crates/training/examples/ch17.rs).
+Folie 22/28 · 26:45–28:15. Grundlage: Kapitel 17 (crates/training/examples/ch17.rs).
 
 Tonspur-Leitfaden:
 - Warum steigt der Validierungs-Loss ohne Regularisierung sogar auf 28,6 (viel
@@ -1120,15 +1123,16 @@ Tonspur-Leitfaden:
 </div>
 
 <!--
-13:00–14:00. Grundlage: Kapitel 17 und 18.
+Folie 23/28 · 28:15–29:45. Grundlage: Kapitel 17 und 18.
 
-Direkte Brücke von Folie 10 (Overfitting ab Epoche 16): Deshalb reicht ein
+Direkte Brücke von Folie 21 (Overfitting ab Epoche 16): Deshalb reicht ein
 einziger Speicherstand nicht.
 Technische Details bei Rückfragen:
 - last/ speichert Modellgewichte + Optimizer-Zustand für exaktes Resume.
 - best/ speichert den Stand mit bestem Validierungs-Loss.
 - Kapitel 18 verbindet die gesamte Pipeline auf nur 8 Trainings- und
   2 Validierungsfenstern: vollständige Mechanik, kein Generalisierungsnachweis.
+Ende Teil 2 (Training) — Übergang zu Teil 3 (Praxis, Grenzen & Ausblick).
 -->
 
 ---
@@ -1185,16 +1189,16 @@ Technische Details bei Rückfragen:
 </div>
 
 <!--
-14:00–15:30. Grundlage: Kapitel 11, 12 und 16.
+Folie 24/28 · 29:45–31:30. Grundlage: Kapitel 11, 12 und 16.
 
 Quelle: Kapitel 16 („Gleicher Checkpoint, gleicher Prompt“), 16 neue Tokens mit
-Greedy/argmax. Prompt und Fortsetzung klar trennen.
+Greedy/argmax. Prompt „I HAD always“ stammt aus dem Trainingstext „The Verdict“
+(Edith Wharton). Prompt und Fortsetzung klar trennen.
 Wichtig für das Publikum: Das Ergebnis ist absichtlich ehrlich und ungeschönt.
 Der Ablauf funktioniert technisch End-to-End, aber für gute Sprache fehlen
 Größe und Daten.
-Temperatur gehört zur Inferenz: niedrige Temperatur konzentriert die Verteilung
-stärker auf Top-Kandidaten, höhere macht sie flacher — sie garantiert aber weder
-bessere Texte noch korrekte Fakten.
+Brücke zu Folie 13: Temperatur & Sampling ändern nur die Auswahl, nicht die
+gelernte Sprachqualität.
 -->
 
 ---
@@ -1260,11 +1264,13 @@ bessere Texte noch korrekte Fakten.
 </div>
 
 <!--
-15:30–17:00. Grundlage: Kapitel 10, 14, 15, 17 und 18.
+Folie 25/28 · 31:30–33:00. Grundlage: Kapitel 10, 14, 15, 17 und 18.
 
-Diese vier Begriffe werden in Videos und Artikeln oft vermischt.
-Perfekte Klammer vor dem Fazit: Hier kurz auf das komplette Gesamtbild rechts
-zeigen.
+Entwickler-Spickzettel für die drei Betriebsmodi (Training, Validierung, Inferenz):
+- Gleiches Modell, komplett anderes Laufzeitverhalten (Gewichte, Backprop, Dropout, Checkpoint).
+- Praxis-Bug hervorheben: Dropout in Validierung/Inferenz nicht abgeschaltet →
+  zufällige Ausreißer und schlechtere Ergebnisse.
+- Perfekte Klammer vor dem Fazit: Kurz auf das komplette Gesamtbild rechts zeigen.
 -->
 
 ---
@@ -1301,7 +1307,7 @@ zeigen.
 </div>
 
 <!--
-17:00–17:30.
+Folie 26/28 · 33:00–34:15.
 
 Aus dem Next-Token-Prinzip allein folgt weder ein Beweis für menschliches Denken
 noch der Beweis, dass komplexe Fähigkeiten unmöglich sind — unsere kleinen
@@ -1342,7 +1348,7 @@ Für eine unabhängige Schlussbewertung wäre ein unberührter Testdatensatz nö
 </div>
 
 <!--
-17:30–18:00.
+Folie 27/28 · 34:15–35:30.
 
 Ausblick entspricht dem geplanten Lernpfad in NächsteKapitel.md (Kapitel 19–28,
 noch nicht umgesetzt):
@@ -1386,11 +1392,13 @@ style: "background-image: url('/cover-bg.svg')"
 </div>
 
 <!--
-18:00–20:00.
+Folie 28/28 · 35:30–40:00 (Q&A).
 
 Verständnisfrage und Rückfragen. Stellschrauben/Gewichte ändern (Training)
 versus wachsende Wortfolge bei festem Modell (Inferenz) als zentrale
 Unterscheidung aufgreifen.
+Bei Detailfragen: Folie 29 (Backup: Gradientenabstieg konkret) oder
+Folie 30 (Backup: Attention Head ≠ Experte / MoE).
 -->
 
 ---
@@ -1454,9 +1462,9 @@ Unterscheidung aufgreifen.
 </div>
 
 <!--
-Backup-Folie für Q&A (nicht Teil der 18-Minuten-Kernzeit).
+Folie 29 (Backup) · nicht Teil der regulären Vortragszeit.
 Nur öffnen, falls im Publikum nach der konkreten mathematischen Funktion oder
-einem Zahlenbeispiel zum Gradientenabstieg gefragt wird.
+einem Zahlenbeispiel zum Gradientenabstieg (Folie 19) gefragt wird.
 -->
 
 ---
@@ -1511,7 +1519,7 @@ einem Zahlenbeispiel zum Gradientenabstieg gefragt wird.
 </div>
 
 <!--
-Backup-Folie für Q&A (nicht Teil der 18-Minuten-Kernzeit).
+Folie 30 (Backup) · nicht Teil der regulären Vortragszeit.
 Nur öffnen, falls im Publikum nach „Mixture of Experts“ (MoE), Mixtral oder
-DeepSeek gefragt wird oder Attention Heads mit Experten verwechselt werden.
+DeepSeek gefragt wird oder Attention Heads (Folie 7) mit Experten verwechselt werden.
 -->
