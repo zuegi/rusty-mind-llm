@@ -967,8 +967,9 @@ auf welcher Funktion?“:
   Steigung (Gradient) am aktuellen Punkt.
 - Bild „Bergab im Nebel“: Man sieht nicht das ganze Tal, spürt aber unter den
   Füßen, wo es bergab geht.
-- Der Optimizer (z. B. SGD oder Adam) macht pro Schritt nur eine winzige
-  Änderung (Lernrate): zu groß = springt übers Tal, zu klein = lernt ewig.
+- Die Update-Regel heißt Optimizer: macht pro Schritt nur eine winzige
+  Änderung (Lernrate): zu groß = springt übers tiefe Tal ins flachere Tal
+  daneben (dauerhaft höherer Fehler), zu klein = lernt ewig.
 -->
 
 ---
@@ -1004,9 +1005,11 @@ auf welcher Funktion?“:
 Folie 20/28 · 23:30–25:00. Grundlage: Kapitel 14 (crates/training/src/schedule.rs, crates/training/examples/ch14.rs).
 
 Tonspur-Leitfaden:
-- SGD mit fixer Lernrate behandelt jedes Gewicht gleich — manche Schichten haben
-  aber viel größere Gradienten als andere.
-- Adam führt pro Gewicht zwei laufende Mittelwerte (Schwung + Größenordnung) mit.
+- Feste Schrittweite behandelt jedes Gewicht gleich — manche Schichten haben
+  aber viel größere Gradienten als andere → Zickzack.
+- Adam (Adaptive Moment Estimation, Standard-Optimizer für Sprachmodelle) führt
+  pro Gewicht zwei laufende Mittelwerte (Schwung + Größenordnung) mit →
+  eigenes Tempo pro Gewicht.
 - Warmup verhindert wilde Anfangssprünge bei zufälligen Gewichten; Absenkung
   (Decay) erlaubt am Ende feine Korrekturen.
 - Wichtig für Ehrlichkeit (wie in Kap. 14 gezeigt): Clipping und Schedules sind
@@ -1085,6 +1088,8 @@ Testdaten.
 Folie 22/28 · 26:45–28:15. Grundlage: Kapitel 17 (crates/training/examples/ch17.rs).
 
 Tonspur-Leitfaden:
+- AdamW = Variante von Adam mit sauber eingebauter Gewichts-Bremse (Weight
+  Decay zieht große Gewichte pro Schritt leicht Richtung Null).
 - Warum steigt der Validierungs-Loss ohne Regularisierung sogar auf 28,6 (viel
   schlechter als Zufall ~11)? Weil das Modell nach Auswendiglernen bei falschen
   Tokens extrem selbstbewusst ist — und −ln(p) bestraft das gnadenlos.
@@ -1309,10 +1314,14 @@ Entwickler-Spickzettel für die drei Betriebsmodi (Training, Validierung, Infere
 <!--
 Folie 26/28 · 33:00–34:15.
 
-Aus dem Next-Token-Prinzip allein folgt weder ein Beweis für menschliches Denken
-noch der Beweis, dass komplexe Fähigkeiten unmöglich sind — unsere kleinen
-Experimente beantworten diese allgemeinen Fragen nicht.
-Für eine unabhängige Schlussbewertung wäre ein unberührter Testdatensatz nötig.
+- Stellhebel für echte LLM-Qualität: Architektur, Datenqualität, Datenmenge und
+  Rechenleistung. Das Prinzip ist identisch, aber für ein wirklich gutes LLM
+  braucht es extrem viel mehr Trainingsdaten (Milliarden–Billionen Tokens statt
+  einer Geschichte) und massiv mehr Rechenpower (GPU-Cluster statt Laptop).
+- Aus dem Next-Token-Prinzip allein folgt weder ein Beweis für menschliches
+  Denken noch der Beweis, dass komplexe Fähigkeiten unmöglich sind — unsere
+  kleinen Experimente beantworten diese allgemeinen Fragen nicht.
+- Für eine unabhängige Schlussbewertung wäre ein unberührter Testdatensatz nötig.
 -->
 
 ---
