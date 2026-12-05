@@ -276,7 +276,7 @@ Erstens: Ein enges Tal mit steilen Wänden führt bei fester Schrittweite zu wil
 
 Moderne Trainings-Pipelines lösen genau diese drei Probleme mit drei gezielten Werkzeugen:
 
-1. **Adam** statt einfachem SGD: Adam merkt sich pro Gewicht sowohl den Schwung als auch die typische Größenordnung der Gradienten — jedes Gewicht bekommt so sein eigenes Tempo.
+1. **Adam** als moderner Optimizer: Adam steht für *Adaptive Moment Estimation* und ist heute der Standard-Optimizer für Sprachmodelle. Er merkt sich pro Gewicht sowohl den Schwung der letzten Schritte als auch die typische Größenordnung der Gradienten — so bekommt jedes Gewicht sein eigenes Tempo, statt im Zickzack hin- und herzuspringen.
 2. Ein **Lernraten-Plan**: Am Anfang starten wir vorsichtig mit einem kurzen *Warmup*, fahren hoch und senken die Schrittweite zum Ende für die Feinarbeit wieder ab.
 3. **Gradient Clipping**: Wir deckeln extreme Ausschläge nach oben, bevor sie Schaden anrichten.
 
@@ -288,11 +288,11 @@ Wichtig für den ehrlichen Blick aus Kapitel 14: Das sind Stabilitäts-Werkzeuge
 
 Jetzt kommen wir zum zentralen Thema der **Validierung** — und zu unseren ersten **echten gemessenen Kurven** aus Kapitel 13 des Buchs.
 
-Eine **Epoche** bedeutet: Das Modell hat einmal alle Trainings-Tokens gesehen. Schaut auf die rote Kurve links — das ist der Trainings-Loss. Er startet, genau wie vorhergesagt, bei rund **11,2** und fällt sauber immer weiter nach unten, bis auf **5,78** in Epoche 20. Wenn wir nur diese rote Kurve anschauen würden, könnten wir denken: „Großartig, einfach immer weiter trainieren!“
+Eine **Epoche** bedeutet: Das Modell hat einmal alle Trainings-Tokens gesehen. Schaut auf die **blaue Kurve** links — das ist der Trainings-Loss. Er startet, genau wie vorhergesagt, bei rund **11,2** und fällt sauber immer weiter nach unten, bis knapp unter 6 — konkret **5,78** in Epoche 20. Wenn wir nur diese blaue Kurve anschauen würden, könnten wir denken: „Großartig, einfach immer weiter trainieren!“
 
-Aber jetzt schaut auf die türkise Kurve: die **10 % Validierungs-Tokens**, die das Modell im Training nie gesehen hat. Bei der Validierung bleiben die Gewichte komplett eingefroren — wir messen nur den Loss.
+Aber jetzt schaut auf die **rote Kurve**: die **10 % Validierungs-Tokens**, die das Modell im Training nie gesehen hat. Bei der Validierung bleiben die Gewichte komplett eingefroren — wir messen nur den Loss.
 
-Und da passiert etwas Spannendes: Bis **Epoche 16** fallen beide Kurven schön gemeinsam — der Validierungs-Loss erreicht dort sein Optimum bei **6,66**. Danach aber trennen sich die Wege: Der Trainings-Loss fällt weiter, während der Validierungs-Loss in der rosa Zone wieder steigt, auf **6,70** in Epoche 20.
+Und da passiert etwas Spannendes: Bis **Epoche 16** fallen beide Kurven schön gemeinsam — an der gestrichelten Markierung erreicht der Validierungs-Loss seinen besten Stand bei **6,66**. Danach aber trennen sich die Wege: Die blaue Trainings-Kurve fällt weiter, während die rote Validierungs-Kurve in der rosa Overfitting-Zone wieder leicht steigt — auf **6,70** in Epoche 20.
 
 Das ist der klassische Moment von **Overfitting**: Ab Epoche 16 lernt das Modell keine allgemeinen Muster mehr, sondern paukt seine wenigen Trainingsbeispiele auswendig. Ohne Validierung wären wir blind daran vorbeigelaufen.
 
@@ -302,7 +302,7 @@ Das ist der klassische Moment von **Overfitting**: Ab Epoche 16 lernt das Modell
 
 Wie können wir das Modell gezielt davon abhalten, stumpf auswendig zu lernen? Mit zwei einfachen Bremsen — man nennt sie **Regularisierung**.
 
-Die erste Bremse ist **Weight Decay** im Optimizer AdamW: Bei jedem Schritt zieht er große Gewichte leicht Richtung Null zurück. Das zwingt das Modell zu einfacheren Lösungen, statt einzelne Textstellen über extrem hohe Gewichte auswendig zu speichern.
+Die erste Bremse ist **Weight Decay** im Optimizer **AdamW** — also der Variante von Adam mit sauber eingebauter Gewichts-Bremse: Bei jedem Schritt zieht sie große Gewichte leicht Richtung Null zurück. Das zwingt das Modell zu einfacheren Lösungen, statt einzelne Textstellen über extrem hohe Gewichte auswendig zu speichern.
 
 Die zweite Bremse ist **Dropout**: Während des Trainings schalten wir in jedem Schritt zufällig zum Beispiel **20 %** der Verbindungen stumm. Dadurch kann sich das Modell nicht auf einzelne „Abkürzungen“ verlassen, sondern muss sein Wissen breiter verteilen. Ganz wichtig: Bei Validierung und Inferenz ist Dropout wieder **komplett aus**.
 
@@ -362,7 +362,7 @@ Fassen wir zusammen, was wir aus diesem Blick unter die Haube mitnehmen — oben
 
 **Ein Sprachmodell lernt Textfortsetzung. Ob seine Antworten verlässlich sind, muss man zusätzlich prüfen.**
 
-Auf der grünen Seite — **was bleibt**: Hinter einem LLM steckt kein Zauber, sondern eine erstaunlich überschaubare Kette aus Tokenisierung, Embeddings, gestapelten Transformer-Blöcken, Logits und Softmax. Und die drei großen Stellhebel für Qualität sind immer dieselben: **Architektur, Datenqualität und Datenmenge**.
+Auf der grünen Seite — **was bleibt**: Hinter einem LLM steckt kein Zauber, sondern eine erstaunlich überschaubare Kette aus Tokenisierung, Embeddings, gestapelten Transformer-Blöcken, Logits und Softmax. Und die großen Stellhebel für Qualität sind immer dieselben: **Architektur, Datenqualität, Datenmenge — und Rechenleistung**. Denn eines macht unser kleines Experiment glasklar: Das Prinzip ist identisch, aber um ein wirklich gutes, flüssiges LLM zu trainieren, braucht es **extrem viel mehr Trainingsdaten** — statt einer einzelnen Geschichte sprechen wir von Milliarden bis Billiarden Tokens — und **massiv mehr Rechenpower** auf großen GPU-Clustern, weit jenseits eines einzelnen Laptops.
 
 Auf der gelben Seite — **was ein LLM allein nicht garantiert**: Bessere Loss-Werte bedeuten noch lange keine Faktentreue — selbst bei niedriger Temperatur bleiben Halluzinationen möglich. Und aus unserem kleinen Experiment folgt weder der Beweis für menschliches Denken noch der Gegenbeweis. Für eine echte Schlussbewertung im Projekt bräuchte es neben Training und Validierung außerdem immer noch einen völlig unberührten **Testdatensatz**.
 
