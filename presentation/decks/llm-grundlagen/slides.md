@@ -930,7 +930,7 @@ Tonspur-Leitfaden:
 <SourceFooter chapter="Kap. 8 & Exkurs Ableitungen" code="crates/training/src/loss.rs" />
 
 # Wie werden Gewichte angepasst?
-<div class="text-sm text-slate-500 -mt-3 mb-1">Der Optimizer verschiebt jedes Gewicht in kleinen Schritten bergab Richtung kleinerem Fehler.</div>
+<div class="text-sm text-slate-500 -mt-3 mb-1">Jedes Gewicht wandert in kleinen Schritten bergab Richtung kleinerem Fehler.</div>
 
 <div class="grid grid-cols-[1.12fr_0.88fr] gap-5 items-center">
 <div>
@@ -944,8 +944,8 @@ Tonspur-Leitfaden:
 <div class="mt-2 space-y-1 text-sm leading-snug">
   <div><strong>1. Zufallsstart:</strong> Alle Gewichte starten mit zufälligen Zahlen (Loss ≈ 11).</div>
   <div><strong>2. Richtung (Gradient):</strong> <strong>Backpropagation</strong> liefert für jedes Gewicht die lokale Steigung.</div>
-  <div><strong>3. Schritt (Optimizer):</strong> <code class="text-red-800">neu = alt − Lernrate × Gradient</code> — tausendfach wiederholt.</div>
-  <div class="text-xs text-slate-600 pt-0.5">Lernrate zu groß → springt übers Tal · zu klein → lernt ewig.</div>
+  <div><strong>3. Schritt (Optimizer = Update-Regel):</strong> <code class="text-red-800">neu = alt − Lernrate × Gradient</code> — tausendfach wiederholt.</div>
+  <div class="text-xs text-slate-600 pt-0.5">Lernrate zu groß → springt übers tiefe Tal · zu klein → lernt ewig.</div>
 </div>
 
 </div>

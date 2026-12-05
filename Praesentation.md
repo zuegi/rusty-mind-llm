@@ -250,6 +250,7 @@ Stellt euch eine Kette aus ineinandergreifenden Zahnrädern vor. Wenn das letzte
 Rechts in der Grafik sieht man beide Richtungen: Vorwärts laufen die Tokens von unten nach oben bis zum Loss; rückwärts fließt das rote Signal von oben nach unten durch jede einzelne Schicht.
 
 Und für Entwickler die beruhigende Nachricht: Niemand rechnet diese Millionen Ableitungen von Hand. Frameworks wie Burn oder PyTorch erledigen das per Autodiff — im Code ist das buchstäblich ein einziger Aufruf: `loss.backward()`.
+Und diese Frameworks sind auch der Grund, warum ich meine ursprüngliche Absicht eine LLM in Kotlin zu schreiben aufgegeben habe - es gibt keine annähernd so gute Frameworks in der JVM Welt.
 
 ---
 
@@ -261,7 +262,7 @@ Stellt euch die Fehlerfunktion als eine riesige Berglandschaft im dichten Nebel 
 
 Zu Beginn landen wir irgendwo zufällig oben am Hang bei einem Loss um 11. Wir sehen das gesamte Tal im Nebel nicht — aber der Gradient sagt uns exakt, in welche Richtung es direkt unter unseren Füßen am steilsten bergab geht.
 
-Der **Optimizer** macht dann einen kleinen Schritt genau in diese Richtung: `Gewicht_neu = Gewicht_alt − Lernrate × Gradient`. Und genau diese **Lernrate** ist heikel, wie ihr in der Grafik links seht: Ist der Schritt zu klein, kriechen wir im Schneckentempo und werden nie fertig. Ist er zu groß, springen wir mitten übers Tal hinaus — und der Fehler wird sogar schlimmer statt besser.
+Die Rechenregel, die diesen kleinen Schritt ausführt, heißt **Optimizer**: `Gewicht_neu = Gewicht_alt − Lernrate × Gradient`. Und genau diese **Lernrate** ist heikel, wie ihr in der Grafik links seht: Ist der Schritt zu klein, kriechen wir im Schneckentempo und werden nie fertig. Ist er zu groß, springen wir mitten übers tiefe Tal hinaus und landen im flacheren Tal daneben — mit dauerhaft höherem Fehler.
 
 *(Falls jemand nach der konkreten Rechnung fragt: Wir haben dazu eine Backup-Folie mit Zahlenbeispiel.)*
 
