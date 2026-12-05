@@ -33,6 +33,7 @@ Mit vorhandenem nvm kann die Version über `nvm use` ausgewählt werden.
 
 ```bash
 cd presentation
+nvm use
 npm ci
 npm run dev -- decks/llm-grundlagen/slides.md
 ```
