@@ -22,6 +22,10 @@
 
 Herzlich willkommen! Schön, dass ihr da seid.
 
+Alles begann mit dem Buch "Large Language Models selbst programmieren" von Sebastian Raschka. Für die Sommerferien habe ich mir diese Lektüre gekauft und teilweise gelesen. Teilweise - weil ich mich mit dem Python Code nicht anfreunden konnte und dachte, dass ich das doch in Kotlin nachbauen könnte.
+Tja, das war eine der besten und doch dümmsten Ideen überhaupt. Im Kotlin und Java Universum gibt es nämlich einfach keine aktuellen Libraries, vergleichbar mit PyTorch oder Burn,  die  das Erstellen eines LLM unterstützen. Und deshalb musste ich vieles selber nachbauen, was zwar konzeptionell für das Verständnis geholfen hat und das war die gute Idee, aber sehr langsam in der Ausführung und Entwicklung war  und zudem sehr fehleranfällig.
+Und weil sich aber dadurch meine Freude an Python trotzdem nicht verbesserte entschied ich mich das ganze in Rust zum machen.
+
 In den nächsten rund 35 Minuten schauen wir gemeinsam unter die Haube eines Sprachmodells — ganz ohne Vorwissen, ohne komplizierte Mathematik und ohne Zauberei. Die Grundlage ist mein kleines Lernprojekt **rusty-mind-llm**, in dem ich ein eigenes Sprachmodell von Grund auf in Rust mit dem Framework Burn gebaut und in einem begleitenden deutschen Buch dokumentiert habe.
 
 Wir schauen uns heute an, wie aus einfachem Text ein kleines Sprachmodell entsteht, wie es lernt, wie wir messen können, ob es wirklich lernt — und ganz genauso ehrlich: wo seine Grenzen liegen.
@@ -46,15 +50,13 @@ Das Ziel für heute steht unten im dunklen Balken: Nach diesem Vortrag wisst ihr
 
 ## Folie 3/28 — Vom Text zum kleinen Sprachmodell (0:45–2:00)
 
-Bevor wir einsteigen, eine ganz kurze persönliche Vorgeschichte, weil viele von euch aus der Kotlin-Welt kommen: Ich habe dieses Projekt ursprünglich tatsächlich in Kotlin begonnen. Für meinen eigenen Lernansatz fehlten mir damals aber passende Libraries, und der Implementierungsaufwand wurde schnell zu groß. Deshalb bin ich zu Rust mit Burn gewechselt und habe dort Schritt für Schritt einen strukturierten Lernpfad aufgebaut — das ist also keine allgemeine Bewertung von Kotlin, sondern einfach meine Projekterfahrung. Das ganze Repository und das deutsche Buch mit aktuell 18 Kapiteln sind öffentlich auf GitHub verfügbar.
-
 Jetzt aber direkt rein ins Thema. Stellt euch vor, wir geben einem Sprachmodell nur zwei Wörter: **„Der Hund …“**.
 
 *(Kurze Pause — 2 bis 3 Antworten aus dem Publikum abwarten, z. B. „bellt“, „rennt“, „schläft“.)*
 
 Genau: „bellt“, „rennt“, „schläft“ — es gibt viele sinnvolle Fortsetzungen. Und genau das ist die Grundidee eines Sprachmodells. Es schlägt keine fertigen Sätze aus einer riesigen Datenbank nach. Stattdessen schätzt es in jedem einzelnen Schritt neu, welches nächste Wort — genauer gesagt: welches nächste Token — am wahrscheinlichsten folgt.
 
-Rechts seht ihr unsere Architektur-Grafik. Noch ist das Sprachmodell eine gestrichelte Blackbox: Unten geht „Der Hund …“ rein, oben kommt „… rennt“ heraus. In den nächsten Minuten öffnen wir diese Blackbox Stück für Stück.
+Rechts seht ihr unsere Architektur-Grafik. Die ganze Präsentation wird sich an dieser Grafik ausrichten. Noch ist das Sprachmodell eine gestrichelte Blackbox: Unten geht „Der Hund …“ rein, oben kommt „… rennt“ heraus. In den nächsten Minuten öffnen wir diese Blackbox Stück für Stück.
 
 ---
 

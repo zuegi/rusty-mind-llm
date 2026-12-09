@@ -23,8 +23,8 @@ presentation/
 ```
 
 Erstes Deck: [LLM-Grundlagen](decks/llm-grundlagen/slides.md).
-Die ausführliche Gliederung bleibt in
-[`../Praesentation.md`](../Praesentation.md).
+Das Vortragsskript liegt in
+[`decks/llm-grundlagen/Praesentation.md`](decks/llm-grundlagen/Praesentation.md).
 
 ## Voraussetzungen und Start
 
