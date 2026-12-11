@@ -198,7 +198,7 @@ Wichtig: Tokenizer und Sprachmodell sind getrennte Bausteine.
 </div>
 
 - **Embedding = Vektor:** Koordinaten statt bloßer Nummer — erst mit Vektoren kann das Modell rechnen und Ähnlichkeit ausdrücken (z. B. „Hund“ nah bei „Katze“).
-- **Positions-Embedding:** eigener Vektor gleicher Länge — wird addiert, damit die Reihenfolge zählt („Der Hund beißt …“ ≠ „… beißt den Hund“).
+- **Positions-Embedding:** eigener Vektor gleicher Länge — wird addiert, damit die Reihenfolge zählt („Hund beißt Katze“ ≠ „Katze beißt Hund“).
 
 **Wo welcher Vektor liegt, lernt das Modell erst beim Training.**
 
@@ -284,7 +284,7 @@ Attention-Messung aus dem Modell). Keine Q/K/V-Formeln im Hauptteil.
 <div class="grid grid-cols-[1.05fr_0.95fr] gap-5 items-center">
 <div class="space-y-2 text-sm leading-snug">
 
-- **Aufteilen statt verdoppeln:** `embedding_dim` wird durch `num_heads` geteilt (`head_dim = embedding_dim / num_heads`) — am Ende wieder zusammengefügt → **gleiche Länge**.
+- **Aufteilen statt verdoppeln:** `embedding_dim` wird ohne Rest durch `num_heads` geteilt (`embedding_dim % num_heads == 0`, `head_dim = embedding_dim / num_heads`) — am Ende wieder zusammengefügt → **gleiche Länge**.
 - **Zwei Ebenen Parallelität (der Durchbruch):**
   1. **Alle Heads gleichzeitig** auf ihren Teilvektoren.
   2. **Alle Tokens gleichzeitig** beim Training als große Matrixrechnung auf der GPU (statt Token-für-Token).
@@ -313,11 +313,11 @@ Folie 7/28 · 6:00–7:15. Grundlage: Kapitel 5 (crates/model/src/attention.rs).
 
 Tonspur-Leitfaden:
 - Warum waren Transformer 2017 („Attention Is All You Need“) der Durchbruch?
-  Vorherige Netze (RNNs/LSTMs) mussten Text streng Wort für Wort lesen.
+  Ältere Sprachmodelle mussten Text streng Wort für Wort lesen.
   Transformer verarbeiten im Training alle Wörter gleichzeitig als große
   Matrixrechnung — perfekt für GPUs.
 - Und zusätzlich teilt Multi-Head Attention den Vektor eines Wortes in H gleich
-  große Stücke (embedding_dim % num_heads == 0 im Code). Alle Heads laufen
+  große Stücke (`embedding_dim % num_heads == 0`). Alle Heads laufen
   parallel, am Ende werden die Ergebnisse wieder zusammengeklebt.
 - Konkrete Zahlen: Im Mini-Demo-Code 8 = 2 × 4, bei GPT-2 768 = 12 × 64, bei
   großen Modellen 32 bis 96 Heads.
@@ -367,11 +367,10 @@ Tonspur-Leitfaden:
   (Pre-LayerNorm). Pro Token-Vektor: Mittelwert abziehen, durch Standardabweichung
   teilen, danach mit zwei gelernten Vektoren (scale, shift) wieder leicht anpassen.
 - Feed-Forward läuft für jedes Token separat — kein Austausch zwischen Tokens.
-  Der Vektor wird auf das 4-Fache aufgeblasen (EXPANSION_FACTOR = 4), durch die
-  nicht-lineare Aktivierung GELU geschickt und wieder auf embedding_dim
-  komprimiert.
-- Warum GELU? Zwei lineare Matrizen hintereinander wären mathematisch nur eine
-  einzige lineare Matrix — erst die Nicht-Linearität ermöglicht komplexe Muster.
+  Attention sammelt Hinweise (z. B. „Bank“ + „Fluss“), Feed-Forward weitet den
+  Vektor auf 4× Arbeitsfläche auf, filtert mit GELU (starke Signale durchlassen,
+  unwichtige abdämpfen → „Wenn-dann“-Muster) und verdichtet zurück auf die
+  normale Länge.
 -->
 
 ---
@@ -733,7 +732,8 @@ Folie 14/28 · 15:15–16:15. Grundlage: Kapitel 11 und 16.
 
 Die grüne Rückführung links in der Grafik zeigt genau diese Schleife.
 Hinweis bei Rückfragen: Praktische Systeme speichern Zwischenergebnisse
-(KV-Cache), damit nicht alles von Grund auf neu gerechnet werden muss.
+(KV-Cache), damit nicht alles von Grund auf neu gerechnet werden muss (in
+rusty-mind-llm bewusst noch nicht umgesetzt / noch nicht im Detail angeschaut).
 Ende Teil 1 (Inferenz & Architektur) — Übergang zu Teil 2 (Training).
 -->
 
@@ -829,7 +829,8 @@ Folie 16/28 · 17:30–19:00. Grundlage: Kapitel 2 (DataLoader, crates/training/
 Tonspur-Leitfaden:
 - Häufige Frage von Entwicklern: „Wer labelt denn Millionen Sätze für ein LLM?“
   Antwort: Niemand! Beim Self-Supervised Learning ist der Rohtext selbst die Lösung.
-- Jedes Fenster wird um genau 1 Token nach links verschoben:
+- Eingabe = Wort 1–4 („Der Hund rennt schnell“), Ziel = um 1 Wort weiter
+  versetzt („Hund rennt schnell .“) → unter jedem Eingabewort steht sein Nachfolger:
   Position 0 sieht „Der“ → soll „Hund“ vorhersagen.
   Position 1 sieht „Der Hund“ → soll „rennt“ vorhersagen (dank Masked Attention).
 - Wichtig für saubere Evaluation: Erst den Token-Strom aufteilen (z. B. 90/10),

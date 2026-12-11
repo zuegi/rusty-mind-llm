@@ -78,7 +78,7 @@ Jetzt betreten wir zum ersten Mal das eigentliche Modell — in der Grafik recht
 
 Mit einer einzelnen Artikelnummer wie `0` oder `1` kann ein neuronales Netz schlecht rechnen. Deshalb schlägt das Modell zu jeder Token-ID eine ganze Liste von Kommazahlen nach — einen sogenannten **Embedding-Vektor**. Für „Der“ entsteht also ein Zahlenvektor, für „Hund“ ein anderer. Die Zahlen auf der Folie sind reine Platzhalter zur Anschauung.
 
-Dazu kommt aber noch ein zweites Problem: „Der Hund jagt die Katze“ bedeutet etwas ganz anderes als „Die Katze jagt den Hund“ — obwohl es exakt dieselben Wörter sind. Deshalb addiert das Modell zu jedem Token-Vektor noch einen **Positions-Vektor** für Position 1, Position 2 und so weiter.
+Dazu kommt aber noch ein zweites Problem: „Hund beißt Katze“ bedeutet etwas ganz anderes als „Katze beißt Hund“ — obwohl es exakt dieselben Wörter sind. Deshalb addiert das Modell zu jedem Token-Vektor noch einen **Positions-Vektor** für Position 1, Position 2 und so weiter.
 
 Ein ganz wichtiger Punkt, der oft missverstanden wird: Diese Vektoren sind kein vorab handgepflegter „Bedeutungscode“. Zu Beginn des Trainings stehen dort reine Zufallszahlen. Erst durch das Training verschiebt das Modell diese Zahlen so, dass ähnliche oder zusammengehörige Wörter ähnliche Muster bekommen. Und im Projekt sind beide Tabellen — Token- wie Positions-Embeddings — komplett lernbar.
 
@@ -86,15 +86,13 @@ Ein ganz wichtiger Punkt, der oft missverstanden wird: Diese Vektoren sind kein 
 
 ## Folie 6/28 — Masked Attention: Wer gehört zu wem? (4:30–6:00)
 
-Bisher hat jedes Token seinen eigenen Vektor — aber es weiß noch überhaupt nichts von den anderen Wörtern im Satz. Genau das ändert jetzt der berühmteste Baustein moderner Sprachmodelle: **Masked Attention**.
+Bisher hat jedes Token seinen eigenen Vektor — aber es weiß noch überhaupt nichts von den anderen Wörtern im Satz. Genau das ändert jetzt der berühmteste Baustein moderner Sprachmodelle:  **Attention**.
 
-Schaut euch das Beispiel links an: „Die Katze sieht den Hund — **er** …“. Das Wort „er“ allein sagt fast nichts. Erst wenn das Modell auf die Wörter davor zurückblickt, wird klar: Grammatikalisch passt „er“ zu „Hund“, nicht zu „Katze“.
+Schaut euch zur Anschauung das Beispiel links an: „Die Katze sieht den Hund — **er** …“. Das Wort „er“ allein sagt fast nichts. Erst wenn das Modell auf die Wörter davor zurückblickt, wird klar: Grammatikalisch passt „er“ zu „Hund“, nicht zu „Katze“.
 
 Genau das macht Attention: Jedes Token berechnet Gewichtungen zu früheren Tokens im Satz und mischt deren Informationen gezielt in seinen eigenen Vektor hinein. So reichert sich der Vektor von „er“ mit dem Kontext „Hund“ an.
 
 Und warum steht da **Masked**? Weil das Modell beim Vorhersagen des nächsten Wortes niemals nach rechts in die Zukunft spicken darf. Alles rechts vom aktuellen Token wird durch eine Maske abgedeckt. Das Modell sieht immer nur die Vergangenheit bis zur aktuellen Position.
-
-Noch eine ehrliche Einordnung: Dieses Satzbeispiel ist ein reines Anschauungsbild, keine gemessene Attention-Auswertung aus unserem Mini-Modell — und wir bleiben hier bewusst ohne Q-, K- und V-Matrizen.
 
 ---
 
@@ -102,9 +100,9 @@ Noch eine ehrliche Einordnung: Dieses Satzbeispiel ist ein reines Anschauungsbil
 
 Jetzt seht ihr im Diagramm nicht nur Attention, sondern **Multi-Head Attention**. Warum mehrere „Köpfe“ — und warum waren Transformer 2017 mit dem berühmten Paper *„Attention Is All You Need“* überhaupt so ein Durchbruch?
 
-Vorherige Sprachmodelle wie RNNs oder LSTMs mussten einen Satz streng Wort für Wort nacheinander lesen. Das war auf Grafikkarten furchtbar langsam. Ein Transformer dagegen verarbeitet im Training **alle Tokens eines Fensters gleichzeitig** als eine große Matrixrechnung, also rechnen mit Vektoren — genau das, wofür GPUs gebaut sind.
+Ältere Sprachmodelle mussten einen Satz streng Wort für Wort nacheinander lesen. Das war auf Grafikkarten furchtbar langsam. Ein Transformer dagegen verarbeitet im Training **alle Tokens eines Fensters gleichzeitig** als eine große Matrixrechnung, also rechnen mit Vektoren — genau das, wofür GPUs gebaut sind.
 
-Und zusätzlich teilt Multi-Head Attention den Vektor jedes Tokens in mehrere gleich große Stücke auf — zum Beispiel in 2, 12 oder 96 **Heads**. Im Code sieht man das sogar ganz direkt an der Bedingung `embedding_dim % num_heads == 0`. In unserem Mini-Modell teilen wir Länge 8 in 2 Heads à 4 Zahlen, bei GPT-2 sind es 768 geteilt in 12 Heads à 64.
+Und zusätzlich teilt Multi-Head Attention den Vektor jedes Tokens in mehrere gleich große Stücke auf — zum Beispiel in 2, 12 oder 96 **Heads**. Die Vektorlänge muss ohne Rest durch die Anzahl Heads teilbar sein (`embedding_dim % num_heads == 0`) — wie in der orangen Box links: In unserem Mini-Modell teilen wir Länge 8 in 2 Heads à 4 Zahlen, bei GPT-2 sind es 768 geteilt in 12 Heads à 64.
 
 Alle Heads rechnen gleichzeitig, können unterschiedliche Muster im Kontext beachten — allerdings ohne fest einprogrammierte Rollen — und am Ende werden ihre Ergebnisse einfach wieder nebeneinander zusammengeklebt.
 
@@ -116,9 +114,9 @@ Schauen wir noch kurz auf die zwei weiteren Bausteine innerhalb eines Transforme
 
 Zuerst **LayerNorm**: Wenn Zahlen durch viele Rechenschichten laufen, können sie irgendwann explodieren oder winzig klein werden. LayerNorm hält sie stabil. Für jeden einzelnen Token-Vektor zieht sie den Mittelwert ab, teilt durch die Streuung und skaliert das Ergebnis anschließend mit zwei gelernten Parametern wieder leicht nach. In `rusty-mind-llm` steht LayerNorm jeweils **vor** Attention und **vor** Feed-Forward — das nennt man Pre-LayerNorm und macht das Training deutlich ruhiger.
 
-Danach folgt das **Feed-Forward-Netz**. Während Attention Informationen *zwischen* verschiedenen Tokens austauscht, arbeitet Feed-Forward für jedes Token **einzeln**. Es bläst den Vektor kurz auf das Vierfache auf, schickt ihn durch die nicht-lineare Aktivierung **GELU** und komprimiert ihn wieder auf die ursprüngliche Länge zurück.
+Danach folgt das **Feed-Forward-Netz**. Während Attention Hinweise *zwischen* den Tokens sammelt — zum Beispiel, dass „Bank“ im selben Satz wie „Fluss“ steht — verarbeitet Feed-Forward diese Hinweise für jedes Token **einzeln** weiter.
 
-Warum braucht man dieses GELU überhaupt? Ganz einfach: Zwei lineare Matrixrechnungen direkt hintereinander ließen sich mathematisch zu einer einzigen zusammenfassen. Erst die Nicht-Linearität dazwischen erlaubt dem Modell, wirklich komplexe Muster zu lernen.
+Dafür weitet es den Vektor kurz auf die vierfache Arbeitsfläche auf, schickt ihn durch einen feinen Filter namens **GELU** und verdichtet das Ergebnis wieder auf die normale Länge. Dieser Filter verstärkt passende Signale und dämpft unwichtige ab — genau dadurch kann das Modell echte „Wenn-dann“-Muster bilden, etwa: *„Bank“ zusammen mit „Fluss“ meint eher ein Flussufer als ein Geldinstitut.*
 
 ---
 
@@ -126,7 +124,8 @@ Warum braucht man dieses GELU überhaupt? Ganz einfach: Zwei lineare Matrixrechn
 
 Jetzt fehlen in unserem Transformer-Block noch zwei Details, die man auf der Grafik rechts sofort erkennt: die kleinen **Plus-Kreise** mit dem geschwungenen Pfeil drumherum und das **N×** am Rahmen.
 
-Das Plus ist die sogenannte **Residual Connection** — ich nenne sie gern die Abkürzung. Statt das Ergebnis von Attention oder Feed-Forward einfach zu übernehmen, addiert das Modell den ursprünglichen Input wieder drauf: `Output = Input + Schicht(Input)`. Für Entwickler ein schönes Bild: Die Schicht muss nicht das ganze Dokument neu schreiben, sondern liefert nur ein **Diff** — eine gezielte Korrektur. Das verhindert, dass Informationen verloren gehen, und baut gleichzeitig eine Autobahn für das Lernsignal im Training.
+Diese beiden Plus-Kreise mit dem geschwungenen Pfeil außen herum sind die sogenannten **Residual Connections** — ich nenne sie gern die Abkürzungen. (Das Plus ganz unten im Embedding ohne Pfeil ist dagegen nur die normale Addition von Token- und Positions-Vektor.) Statt das Ergebnis von Attention oder Feed-Forward einfach zu übernehmen, addiert das Modell hier den ursprünglichen Input wieder drauf: `Output = Input + Schicht(Input)`. 
+Die Schicht muss nicht das ganze Dokument neu schreiben, sondern liefert nur ein **Diff** — eine gezielte Korrektur. Das verhindert, dass Informationen verloren gehen, und baut gleichzeitig eine Autobahn für das Lernsignal im Training.
 
 Und weil das so stabil funktioniert, kann man diesen gesamten Transformer-Block **N-mal** übereinander stapeln. Wichtig für den Kontrast zu vorhin: Innerhalb eines Blocks laufen Heads und Tokens parallel — die **N Blöcke** selbst aber laufen streng **nacheinander**. Jeder Block verfeinert das Ergebnis des vorherigen. Wie groß `N` ist, ist ein Hyperparameter: mehr Blöcke bedeuten ein tieferes Modell, aber eben auch mehr Speicher, Rechenzeit und Datenbedarf.
 
@@ -136,7 +135,7 @@ Und weil das so stabil funktioniert, kann man diesen gesamten Transformer-Block 
 
 Nach dem letzten Transformer-Block liegt ganz oben im Modell immer noch ein interner Zahlenvektor für unser aktuelles Token — in unserem kleinen Lernprojekt zum Beispiel ein Vektor mit acht Zahlen. Damit können wir noch kein Wort ausgeben.
 
-Genau dafür gibt es den letzten Baustein im Modellkern, rechts oben in Violett: die **Ausgabeschicht**, im Code `output_projection`. Das ist eine einzige lineare Matrix, die diesen kurzen internen Vektor auf die Größe des gesamten Vokabulars hochrechnet — in unserem Beispiel auf 5 Zahlen, bei GPT-2 auf 50.257 Zahlen.
+Genau dafür gibt es den letzten Baustein im Modellkern, rechts oben in Violett: die **Ausgabeschicht**. Sie ist das Gegenstück zum Embedding unten — aber kein bloßes Nachschlagen: Unten haben wir zu einem Wort seinen Steckbrief nachgeschlagen; oben vergleicht eine gelernte Matrix unseren aktuellen Kontext-Vektor mit den Profilen **aller** Wörter im Vokabular gleichzeitig — in unserem Beispiel mit 5 Wörtern, bei GPT-2 mit 50.257. Je besser ein Wort passt, desto höher seine Punktzahl.
 
 Das Ergebnis ist eine Liste von Rohpunkten, sogenannten **Logits**: genau eine Zahl pro bekanntem Token, und der Array-Index entspricht wieder der Token-ID.
 
@@ -152,9 +151,9 @@ Zoomen wir einmal kurz raus — denn der gestrichelte Rahmen rechts ist jetzt vo
 - **P** wie *Pre-trained* — die Gewichte werden vorab auf großen Textmengen trainiert.
 - **T** wie *Transformer* — exakt diese Architektur rechts, als Decoder-only-Variante mit kausaler Maske.
 
-Für alle Entwickler im Raum ist das oft der größte Aha-Moment: In `crates/model/src/gpt.rs` besteht die komplette Struktur `GptModel` aus genau drei Feldern — `gpt_embedding`, einer Liste von `N` Transformer-Blöcken und `output_projection` — konfiguriert über gerade einmal sechs Kennzahlen in `GptModelConfig`.
+Und das ist oft der größte Aha-Moment: Das komplette Sprachmodell besteht im Kern aus genau **drei Bausteinen** — dem Embedding, einer Reihe von N Transformer-Blöcken und der Ausgabeschicht — gesteuert über gerade einmal **sechs Konfigurationswerte**.
 
-Und damit löst sich auch die häufige Frage: „Woher kommen eigentlich Millionen oder Milliarden Parameter?“ Ein Parameter ist schlicht jede einzelne lernbare Zahl in den Tabellen und Matrizen dieser drei Bausteine. Schon unser winziges Modell aus Kapitel 18 mit Vektorlänge 8 und nur einem einzigen Block hat wegen der 50.257 Vokabeln rund **0,8 Millionen** Parameter. GPT-2 mit Vektorlänge 768 und 12 Blöcken kommt auf **124 Millionen**, und moderne große Modelle auf Milliarden bis Billionen. Das Bauprinzip bleibt dabei im Kern dasselbe.
+Und damit löst sich auch die häufige Frage: „Woher kommen eigentlich Milliarden oder sogar Billionen Parameter?“ Ein Parameter ist schlicht jede einzelne lernbare Zahl in den Tabellen und Matrizen dieser drei Bausteine. Schon unser winziges Modell aus Kapitel 18 mit Vektorlänge 8 und nur einem einzigen Block hat wegen der 50.257 Vokabeln rund **0,8 Millionen** Parameter. GPT-2 mit Vektorlänge 768 und 12 Blöcken kommt auf **124 Millionen**, und moderne große Modelle auf Milliarden bis Billionen. Das Bauprinzip bleibt dabei im Kern dasselbe.
 
 ---
 
@@ -166,7 +165,7 @@ Schauen wir auf unser illustratives Beispiel links mit fünf möglichen Tokens �
 
 Um daraus verständliche Prozentwerte zu machen, schicken wir diese Rohpunkte durch die Funktion **Softmax**. Softmax wandelt beliebige Punktzahlen in positive Wahrscheinlichkeiten um, die zusammen genau **100 %** ergeben. In unserem Beispiel landet „rennt“ bei **51,9 %**, „Der“ bei 21,1 %, „Katze“ bei 14,2 % und so weiter.
 
-Jetzt muss nur noch eine Auswahl getroffen werden: Entweder wir nehmen stur immer Platz 1 — das heißt **Greedy** oder `argmax`, und dafür bräuchte man Softmax streng genommen nicht einmal, weil die Rangfolge gleich bleibt. Oder wir ziehen gewichtet nach diesen Prozenten — das nennt man **Sampling**.
+Jetzt muss nur noch eine Auswahl getroffen werden — und dafür gibt es zwei Wege: Entweder wir nehmen stur immer das Wort mit dem höchsten Wert, hier also „rennt“ — das heißt **Greedy** und liefert immer dasselbe Ergebnis. Oder wir würfeln gewichtet nach diesen Prozenten: „rennt“ gewinnt am häufigsten, aber auch „Der“ oder „Katze“ haben eine Chance — das nennt man **Sampling**.
 
 ---
 
@@ -178,7 +177,7 @@ Schaut auf die drei Karten links. Sie basieren auf exakt denselben Logits für �
 
 In der Mitte, bei **T = 1,0**, sehen wir die normale Softmax-Verteilung mit 51,9 % für „rennt“. Drehen wir die Temperatur herunter auf **T = 0,5** links, werden die Unterschiede zwischen den Logits verstärkt: „rennt“ springt von 51,9 % auf **78,5 %**, der Favorit dominiert stark. Drehen wir sie dagegen hoch auf **T = 1,5** rechts, wird die Verteilung deutlich flacher: „rennt“ fällt auf 40,7 %, und auch hintere Kandidaten bekommen plötzlich echte Chancen.
 
-Wichtig: Die Rangfolge ändert sich dabei nie — Temperatur verändert nur die Schärfe. Weil eine hohe Temperatur aber auch unsinnige Ausreißer wahrscheinlicher macht, kombiniert man Sampling in der Praxis mit **Top-k** oder **Top-p**: Im rechten Diagramm schneidet die rote Linie `Top-k = 3` einfach alles ab Platz 4 weg.
+Wichtig: Die Rangfolge ändert sich dabei nie — Temperatur verändert nur die Schärfe. Weil eine hohe Temperatur aber auch unsinnige Ausreißer wahrscheinlicher macht, kombiniert man Sampling in der Praxis mit **Top-k** oder **Top-p**: **Top-k** begrenzt auf eine feste Anzahl Top-Kandidaten — im rechten Diagramm schneidet die rote Linie `Top-k = 3` einfach alles ab Platz 4 weg. **Top-p** macht dasselbe flexibel über Prozent: `Top-p = 0,9` nimmt so viele Top-Wörter in den Lostopf, bis sie zusammen 90 % erreichen — der Rest fliegt raus.
 
 Und nehmt unbedingt diesen Merksatz für den Alltag mit: Eine niedrige Temperatur macht Antworten berechenbarer, aber **nicht faktisch richtiger**. Halluzinationen verschwinden durch `temperature = 0` nicht — denn Temperatur ändert kein einziges Modellgewicht, sie steuert nur die Wortauswahl.
 
@@ -192,7 +191,7 @@ In Runde 1 ging „Der Hund“ hinein, das Modell wählte „rennt“. Jetzt hä
 
 Rechts seht ihr diese Schleife als grünen Pfeil, der von oben zurück zum Eingang führt. Und ganz wichtig: Bei jedem Durchlauf bleiben sämtliche Modellgewichte komplett **eingefroren**. Das Modell lernt hier nichts dazu. Genau dieses reine Anwenden mit festen Gewichten nennt man **Inferenz**.
 
-*(Bei Rückfragen im Kopf behalten: Große Systeme nutzen einen KV-Cache, um nicht alles komplett neu zu rechnen — das Prinzip bleibt dasselbe.)*
+*(Bei Rückfragen im Kopf behalten: Große Systeme nutzen wohl einen KV-Cache, um nicht alles komplett neu zu rechnen — habe ich mir im Projekt aber selbst noch nicht im Detail angeschaut; das Prinzip bleibt dasselbe.)*
 
 Damit haben wir **Teil 1** geschafft: Wir verstehen, wie ein fertiges Modell Text erzeugt. Jetzt kommt die entscheidende Frage für **Teil 2**: Woher kommen eigentlich die guten Zahlen in diesen Millionen Gewichten?
 
@@ -219,7 +218,7 @@ Eine Frage, die Entwickler fast immer sofort stellen: „Moment mal — wer labe
 
 Die geniale Antwort: **Niemand.** Das Prinzip heißt **Self-Supervised Learning** — der ganz normale Rohtext ist selbst die Lösung.
 
-Schaut auf das Beispiel links mit dem Satz „Der Hund rennt schnell .“. Wir schneiden einfach ein Token-Fenster aus dem Text und verschieben es für die Zielwerte um genau **eine Position nach links**.
+Schaut auf das Beispiel links mit dem Satz „Der Hund rennt schnell .“. Wir nehmen die ersten vier Wörter als **Eingabe** („Der Hund rennt schnell“) und als **Ziel** denselben Ausschnitt, einfach um **ein Wort weiter** versetzt („Hund rennt schnell .“). Untereinander geschrieben steht unter jedem Eingabewort direkt sein richtiger Nachfolger.
 
 Aus einem einzigen kurzen Satz entstehen so in einem einzigen Durchlauf gleich vier Trainingsbeispiele parallel: An Position 1 sieht das Modell „Der“ und soll „Hund“ vorhersagen. An Position 2 sieht es „Der Hund“ und soll „rennt“ vorhersagen — und dank unserer kausalen Maske aus Teil 1 spickt es dabei nicht auf die späteren Wörter.
 
@@ -233,11 +232,11 @@ Jetzt schauen wir uns Schritt 2 des Trainings genauer an: Wie genau misst das Mo
 
 Warum sagen wir nicht einfach „richtiges Wort = 0 Fehler, falsches Wort = 1 Fehler“? Weil das Modell dann nicht merken würde, ob es knapp danebenlag — etwa mit 45 % für das richtige Wort — oder völlig daneben mit 1 %. Ohne feine Abstufung gäbe es keine saubere Richtung zum Verbessern.
 
-Deshalb nutzt man den **Cross-Entropy-Loss**. Die Formel dafür ist überraschend kurz: **`−ln(p)`**, also der negative natürliche Logarithmus von `p` — und `p` ist einfach die Softmax-Wahrscheinlichkeit, die das Modell für das *echte* Zieltoken vergeben hat.
+Deshalb nutzt man den **Cross-Entropy-Loss**. Die Formel dafür ist überraschend kurz: **`−ln(p)`**, also der negative natürliche Logarithmus von `p` — und `p` ist einfach die Softmax-Wahrscheinlichkeit von vorhin, die das Modell für das *echte* Zieltoken vergeben hat (in unserem Beispiel von Folie 12 also die 51,9 % für „rennt“).
 
 Schaut auf die Kurve links: Vergibt das Modell für das echte Wort fast 100 %, ist der Fehler praktisch **0**. Vergibt es 50 %, liegt der Fehler bei 0,69. Vergibt es aber nur 1 % — es ist also selbstbewusst falsch —, schießt die Strafe steil nach oben auf **4,61** und weiter gegen unendlich.
 
-Und das Schöne für die Praxis: Bei 50.257 Vokabeln vergibt ein untrainiertes Zufallsmodell im Schnitt `1 / 50.257` pro Wort. Setzt man das in `−ln(p)` ein, landet man bei **10,82** — exakt bei dem Startwert um **11**, den wir gleich in unseren echten Messkurven wiedersehen!
+Und das gibt uns für die Praxis einen genialen Richtwert: Ein untrainiertes Modell rät blind — wie ein Würfel mit **50.257 Seiten**. Jedes Wort bekommt im Schnitt nur die Chance `1 / 50.257`. Setzt man das in `−ln(p)` ein, landet man bei **10,82** — also rund **11**. Diese **11** ist unsere Nulllinie: Startet das Training bei rund 11, wissen wir, dass unsere Pipeline sauber rechnet; fällt der Wert darunter, ist das Modell besser als blindes Raten — steigt er darüber, liegt es selbstbewusst falsch. Genau diesen Startwert um 11 sehen wir gleich in unseren echten Messkurven wieder!
 
 ---
 
@@ -251,8 +250,7 @@ Stellt euch eine Kette aus ineinandergreifenden Zahnrädern vor. Wenn das letzte
 
 Rechts in der Grafik sieht man beide Richtungen: Vorwärts laufen die Tokens von unten nach oben bis zum Loss; rückwärts fließt das rote Signal von oben nach unten durch jede einzelne Schicht.
 
-Und für Entwickler die beruhigende Nachricht: Niemand rechnet diese Millionen Ableitungen von Hand. Frameworks wie Burn oder PyTorch erledigen das per Autodiff — im Code ist das buchstäblich ein einziger Aufruf: `loss.backward()`.
-Und diese Frameworks sind auch der Grund, warum ich meine ursprüngliche Absicht eine LLM in Kotlin zu schreiben aufgegeben habe - es gibt keine annähernd so gute Frameworks in der JVM Welt.
+Und die beruhigende Nachricht für alle Entwickler im Raum: Niemand rechnet diese Millionen Ableitungen von Hand. Frameworks wie Burn oder PyTorch erledigen das automatisch per **Autodiff** — mit einem einzigen Aufruf. Genau das war übrigens auch der Grund, warum ich meine ursprüngliche Idee aufgegeben habe, ein eigenes LLM in **Kotlin** zu bauen: In der JVM-Welt fehlt dafür schlicht ein vergleichbar starkes Framework mit Autodiff und GPU-Unterstützung — deshalb bin ich bei Rust und Burn gelandet.
 
 ---
 
@@ -282,7 +280,7 @@ Moderne Trainings-Pipelines lösen genau diese drei Probleme mit drei gezielten 
 2. Ein **Lernraten-Plan**: Am Anfang starten wir vorsichtig mit einem kurzen *Warmup*, fahren hoch und senken die Schrittweite zum Ende für die Feinarbeit wieder ab.
 3. **Gradient Clipping**: Wir deckeln extreme Ausschläge nach oben, bevor sie Schaden anrichten.
 
-Wichtig für den ehrlichen Blick aus Kapitel 14: Das sind Stabilitäts-Werkzeuge für große Läufe — auf winzigen Mini-Trainings zaubern sie allein noch keine bessere Sprache herbei.
+Zusammen bilden Adam, Lernraten-Plan und Gradient Clipping das Standard-Werkzeugset moderner Sprachmodelle. Sie sorgen dafür, dass das Training ruhig und stabil läuft — fehlende Trainingsdaten ersetzen sie aber natürlich nicht.
 
 ---
 
@@ -290,7 +288,7 @@ Wichtig für den ehrlichen Blick aus Kapitel 14: Das sind Stabilitäts-Werkzeuge
 
 Jetzt kommen wir zum zentralen Thema der **Validierung** — und zu unseren ersten **echten gemessenen Kurven** aus Kapitel 13 des Buchs.
 
-Eine **Epoche** bedeutet: Das Modell hat einmal alle Trainings-Tokens gesehen. Schaut auf die **blaue Kurve** links — das ist der Trainings-Loss. Er startet, genau wie vorhergesagt, bei rund **11,2** und fällt sauber immer weiter nach unten, bis knapp unter 6 — konkret **5,78** in Epoche 20. Wenn wir nur diese blaue Kurve anschauen würden, könnten wir denken: „Großartig, einfach immer weiter trainieren!“
+Erinnert euch an unsere **90/10-Aufteilung** von Folie 16: Unser Trainingstext — die Kurzgeschichte *„The Verdict“* — umfasst insgesamt nur **5.145 Tokens**. 90 % davon (**4.630 Tokens**) gehen ins Training, 10 % (**515 Tokens**) bleiben streng getrennt für die Validierung. Eine **Epoche** bedeutet: Das Modell hat einmal alle 4.630 Trainings-Tokens gesehen. Schaut auf die **blaue Kurve** links — das ist der Trainings-Loss. Er startet, genau wie vorhergesagt, bei rund **11,2** und fällt sauber immer weiter nach unten, bis knapp unter 6 — konkret **5,78** in Epoche 20. Wenn wir nur diese blaue Kurve anschauen würden, könnten wir denken: „Großartig, einfach immer weiter trainieren!“
 
 Aber jetzt schaut auf die **rote Kurve**: die **10 % Validierungs-Tokens**, die das Modell im Training nie gesehen hat. Bei der Validierung bleiben die Gewichte komplett eingefroren — wir messen nur den Loss.
 
@@ -332,13 +330,14 @@ Damit schließen wir **Teil 2** ab. Jetzt wird es spannend — wir wechseln in *
 
 Hier ist die Wahrheit, komplett ungeschönt — direkt aus Kapitel 16 unseres Projekts.
 
-Als Trainingstext nutzen wir im Buch die gemeinfreie englische Kurzgeschichte *„The Verdict“* von Edith Wharton. Die allerersten drei Wörter dieser Geschichte lauten **`I HAD always`**. Genau diesen Prompt geben wir in unseren gespeicherten **`best/`**-Checkpoint und lassen das Modell mit Greedy-Auswahl 16 neue Tokens erzeugen.
+Als Trainingstext nutzen wir im Buch die gemeinfreie englische Kurzgeschichte *„The Verdict“* von Edith Wharton — insgesamt nur **5.145 Tokens**. Die allerersten drei Wörter dieser Geschichte lauten **`I HAD always`**. Genau diesen Prompt geben wir in unseren gespeicherten **`best/`**-Checkpoint und lassen das Modell mit Greedy-Auswahl 16 neue Tokens erzeugen.
 
-Schaut in das dunkle Terminal-Fenster links. Grün ist unser Prompt `I HAD always`. Und in Gelb die echte Fortsetzung unseres Mini-Modells: ein Punkt, zwei Zeilenumbrüche, zwei Anführungszeichen und dann: **`I to-- to I to I to I to I`**.
+Schaut in das dunkle Terminal-Fenster links. Grün ist unser Prompt `I HAD always`. Danach folgt in Weiß zuerst ein Punkt, ein Zeilenumbruch und `""I to--` — und in Gelb seht ihr die **Wiederholungsschleife**: **`to I to I to I to I`**. Warum bleibt das Modell darin hängen? Weil wir hier **Greedy** nutzen — es nimmt immer stur Platz 1. In einer so winzigen Kurzgeschichte sind `to` und `I` extrem häufig: Auf `I` folgt am wahrscheinlichsten `to`, und auf `to` wieder `I` — also pingpongt das Modell endlos zwischen den beiden hin und her.
+Nicht gerade berauschend dieses Resultat, oder?
 
 *(Kurze Pause zum Schmunzeln lassen.)*
 
-Das ist kein Bug — das ist der ehrlichste Beweis dafür, wie Sprachmodelle funktionieren. **Was funktioniert:** Die gesamte Pipeline läuft End-to-End, Checkpoints lassen sich laden, und es kommen echte englische Wörter und Satzzeichen heraus statt reinem Zufallssalat. **Was für „ChatGPT“ fehlt:** schlicht Größe und Daten — wir trainieren hier ein 0,8-Millionen-Modell auf einer einzigen Kurzgeschichte auf einem Laptop statt auf einem Rechencluster. Und zweitens fehlt jedes Chat-Training: Ein Basismodell setzt Text nur fort, es beantwortet noch keine Fragen.
+Aber das ist kein Bug — das ist der ehrlichste Beweis dafür, wie Sprachmodelle funktionieren. **Was funktioniert:** Die gesamte Pipeline läuft End-to-End, Checkpoints lassen sich laden, und es kommen echte englische Wörter und Satzzeichen heraus statt reinem Zufallssalat. **Was für „ChatGPT“ fehlt:** schlicht Größe und Daten — wir trainieren hier ein 0,8-Millionen-Modell auf einer einzigen Kurzgeschichte auf einem Laptop statt auf einem Rechencluster. Und zweitens fehlt jedes Chat-Training: Ein Basismodell setzt Text nur fort, es beantwortet noch keine Fragen.
 
 Und der Bogen zurück zu Folie 13: Auch Temperatur und Sampling hätten daraus keinen klugen Text gemacht — Wissen und Sprachqualität entstehen allein durch Größe, Daten und Training.
 
@@ -364,7 +363,7 @@ Fassen wir zusammen, was wir aus diesem Blick unter die Haube mitnehmen — oben
 
 **Ein Sprachmodell lernt Textfortsetzung. Ob seine Antworten verlässlich sind, muss man zusätzlich prüfen.**
 
-Auf der grünen Seite — **was bleibt**: Hinter einem LLM steckt kein Zauber, sondern eine erstaunlich überschaubare Kette aus Tokenisierung, Embeddings, gestapelten Transformer-Blöcken, Logits und Softmax. Und die großen Stellhebel für Qualität sind immer dieselben: **Architektur, Datenqualität, Datenmenge — und Rechenleistung**. Denn eines macht unser kleines Experiment glasklar: Das Prinzip ist identisch, aber um ein wirklich gutes, flüssiges LLM zu trainieren, braucht es **extrem viel mehr Trainingsdaten** — statt einer einzelnen Geschichte sprechen wir von Milliarden bis Billiarden Tokens — und **massiv mehr Rechenpower** auf großen GPU-Clustern, weit jenseits eines einzelnen Laptops.
+Auf der grünen Seite — **was bleibt**: Hinter einem LLM steckt kein Zauber, sondern eine erstaunlich überschaubare Kette aus Tokenisierung, Embeddings, gestapelten Transformer-Blöcken, Logits und Softmax. Und die großen Stellhebel für Qualität sind immer dieselben: **Architektur, Datenqualität, Datenmenge — und Rechenleistung**. Denn eines macht unser kleines Experiment glasklar: Das Prinzip ist identisch, aber um ein wirklich gutes, flüssiges LLM zu trainieren, braucht es **extrem viel mehr Trainingsdaten** — statt einer einzelnen Geschichte mit  **5.145 Tokens** sprechen wir von Milliarden bis Billiarden Tokens — und **massiv mehr Rechenpower** auf großen GPU-Clustern, weit jenseits eines einzelnen Laptops.
 
 Auf der gelben Seite — **was ein LLM allein nicht garantiert**: Bessere Loss-Werte bedeuten noch lange keine Faktentreue — selbst bei niedriger Temperatur bleiben Halluzinationen möglich. Und aus unserem kleinen Experiment folgt weder der Beweis für menschliches Denken noch der Gegenbeweis. Für eine echte Schlussbewertung im Projekt bräuchte es neben Training und Validierung außerdem immer noch einen völlig unberührten **Testdatensatz**.
 
