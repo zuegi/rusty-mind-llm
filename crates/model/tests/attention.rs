@@ -208,14 +208,14 @@ fn naive_and_batched_multi_head_attention_are_numerically_equivalent() {
     let k_w = batched.key.weight.val();
     let v_w = batched.value.weight.val();
 
-    for h in 0..num_heads {
+    for (h, head) in naive.heads.iter_mut().enumerate() {
         let start = h * head_dim;
         let end = start + head_dim;
-        naive.heads[h].query.weight =
+        head.query.weight =
             Param::from_tensor(q_w.clone().slice([0..embedding_dim, start..end]));
-        naive.heads[h].key.weight =
+        head.key.weight =
             Param::from_tensor(k_w.clone().slice([0..embedding_dim, start..end]));
-        naive.heads[h].value.weight =
+        head.value.weight =
             Param::from_tensor(v_w.clone().slice([0..embedding_dim, start..end]));
     }
 
