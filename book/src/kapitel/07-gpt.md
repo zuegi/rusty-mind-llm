@@ -156,6 +156,13 @@ Es gibt absichtlich kein Softmax im Modell. Training braucht rohe Logits für
 eine numerisch stabile Cross-Entropy-Berechnung. Auch beim Generieren wird
 Softmax erst nach Wahl der letzten Position angewendet.
 
+`GptModel` verzichtet hier außerdem bewusst auf eine abschließende
+LayerNorm zwischen dem letzten Transformer-Block und `output_projection`.
+Das ursprüngliche GPT-2 verwendet bei seiner Pre-LayerNorm-Architektur an
+dieser Stelle eine finale LayerNorm, bevor die Logits berechnet werden.
+Dieser Unterschied wird beim späteren Abgleich auf die GPT-2-Architektur
+relevant.
+
 ## Ausführen
 
 Das Beispiel baut ein Modell mit `V = 50`, `T = 4`, `E = 8`, zwei Köpfen und

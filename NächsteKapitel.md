@@ -2,6 +2,8 @@ Nach Kapitel 9 sind **Checkpoints und Textgenerierung** logisch. Sinnvolle Reihe
 
 ## Kapitel 10: Checkpoints speichern und laden
 
+**Status: abgeschlossen und in `main` (PR #8).**
+
 **Lernziel:** Modellzustand dauerhaft sichern.
 
 Ablauf:
@@ -67,7 +69,7 @@ Zuerst nur `argmax`; Sampling erst als Erweiterung. So bleibt der Grundablauf ve
 
 ## Kapitel 12: Echter Text und Tokenizer
 
-**Status (07.11.2026): abgeschlossen; zur Integration in `main` bereit.**
+**Status (07.11.2026): abgeschlossen und in `main` (PR #13).**
 `book/src/kapitel/12-echter-text-und-tokenizer.md` und
 `crates/training/examples/ch12.rs` verbinden den vorhandenen GPT-2-Tokenizer
 mit getrennten echten Trainings- und Validierungsdaten. Die Demo verwendet
@@ -77,7 +79,6 @@ volle Epochen (eins bis drei), Auswertung aller Fenster der getrennten
 Bereiche, Speichern/Laden passender Modellgewichte und Textgenerierung.
 Ein längerer Trainingslauf auf der gesamten Geschichte wurde nicht
 automatisch ausgeführt. Tests verwenden dafür einen kurzen Testtext.
-Die Integration in `main` erfolgt über einen Pull Request.
 
 Kapitel 9 nutzt künstliche IDs. Kapitel 12 ergänzt:
 
@@ -190,7 +191,8 @@ Lernratenplan und Berechnung bleiben mit Kapitel 14 gemeinsam.
 
 ## Ausblick: Vom eigenen Training zum lokalen Chatbot
 
-**Kapitel 17 bis 28 sind geplant, noch nicht umgesetzt.**
+**Kapitel 16 bis 18 sind umgesetzt und in `main`; Kapitel 19 bis 28 sind
+geplant, noch nicht umgesetzt.**
 Der Lernpfad behält die Vertiefung des eigenen Trainings bei und ergänzt
 danach den Import vortrainierter Gewichte sowie einen lokal ansprechbaren
 Chatbot. Ziel ist ein vollständiger, nachvollziehbarer Weg, nicht das
@@ -215,7 +217,7 @@ vertieft Auswahlverhalten und Wiederholbarkeit.
 Tests prüfen Sampling-Verteilungen, Seeds, Kontextbegrenzung, Stopp-Token
 und gleiche Ergebnisse nach Speichern/Laden. Tests, Clippy und Buchbuild
 sind erfolgreich. Die offene Mathematik-Vertiefung bleibt separat
-vorgemerkt; als nächstes folgt Kapitel 17.
+vorgemerkt.
 
 Temperatur, Top-k, Top-p, Zufallsseed und Stoppbedingungen erweitern die
 bisherige Generierung mit `argmax`. Gleicher Checkpoint und gleicher Prompt
@@ -229,12 +231,13 @@ Validierungs-Loss untersucht. Dropout braucht einen expliziten
 Trainings-/Auswertungsmodus; seine Auswirkungen auf reproduzierbares
 Resume werden erklärt.
 
-**Status (21.11.2026): abgeschlossen.** Der Modell-Block unterstützt
-konfigurierbares Dropout; Tests prüfen den Trainings-/Validierungsmodus.
-`crates/training/examples/ch17.rs` vergleicht vier Varianten (keine,
-Weight Decay, Dropout, beides) über drei Seeds, 60 Epochen und gleiche
-Anfangsgewichte je Seed. Das Kapitel behandelt Resume mit Dropout nur als
-Hinweis; eine Resume-Demo folgt in Kapitel 18.
+**Status (21.11.2026): abgeschlossen und in `main` (PR #18, PR #20).** Der
+Modell-Block unterstützt konfigurierbares Dropout; Tests prüfen den
+Trainings-/Validierungsmodus. `crates/training/examples/ch17.rs` vergleicht
+vier Varianten (keine, Weight Decay, Dropout, beides) über drei Seeds, 60
+Epochen und gleiche Anfangsgewichte je Seed. Das Kapitel behandelt Resume mit
+Dropout nur als Hinweis; die zugehörige Resume-Demo ist in Kapitel 18
+umgesetzt.
 
 ## Kapitel 18: Ein vollständiger Trainingslauf
 
@@ -245,7 +248,7 @@ Validierungsstand getrennt speichern; beim Resume auch den bisherigen
 Bestwert erhalten. Kapitel 16 bleibt als Inferenzthema ausserhalb dieses
 Trainingslaufs.
 
-**Status (21.11.2026): umgesetzt, noch nicht in `main`.**
+**Status (21.11.2026): abgeschlossen und in `main` (PR #21).**
 `crates/training/examples/ch18.rs` und
 `book/src/kapitel/18-vollstaendiger-trainingslauf.md` kombinieren AdamW
 mit Weight Decay, Lernratenplan, Dropout, Validierung am Epochenende,
