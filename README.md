@@ -29,12 +29,12 @@ Bisher umgesetzt:
   Ausgabeprojektion liefern Logits `[Batch, Position, Vokabular]`.
 - **Loss und erster Trainingsschritt:** Cross-Entropy über die verschobenen
   DataLoader-Ziele, Burn-Autograd und genau ein SGD-Update für das GPT-Modell.
-
 - **Trainingsschleife und Validierung:** Mehrere Epochen mit erhaltenem
   Optimizer; Loss-Messung auf getrennten Daten ohne Gewichtsupdates.
 - **Checkpoints:** Modellgewichte mit Burns Burnpack-API speichern und
-  mit expliziter Modellkonfiguration laden. Der Optimizer-Zustand wird noch
-  nicht gespeichert.
+  mit expliziter Modellkonfiguration laden. In Kapitel 10 wird der
+  Optimizer-Zustand noch nicht gespeichert; vollständiges Trainings-Resume
+  folgt ab Kapitel 15.
 - **Textgenerierung:** Mit `argmax` schrittweise Token erzeugen, den Kontext
   begrenzen und optional gespeicherte Modellgewichte laden. Die Demo nutzt
   weiterhin ein künstliches Vokabular mit fünf Einträgen.
@@ -43,26 +43,36 @@ Bisher umgesetzt:
   Datenbereiche, wenige Fenster, höchstens drei SGD-Updates und
   Loss-Messungen vor und nach dem Training. Ein eigener Aufruf ergänzt
   ganze Epochen, Checkpoints und Generierung mit dem GPT-2-Tokenizer.
-
 - **Auswertung und Overfitting:** Kapitel 13 misst Trainings- und
   Validierungs-Loss je Epoche, berechnet die Perplexity (`exp(loss)`),
   meldet ein Overfitting-Warnsignal und speichert nur den Stand mit dem
   besten Validierungs-Loss (einschliesslich der Ausgangsmessung).
   Das Buch zeigt echte Vergleichsläufe, Loss-Kurven und deren Einordnung.
+- **Bessere Optimierung:** [Kapitel 14](book/src/kapitel/14-bessere-optimierung.md)
+  vergleicht SGD, Momentum, Adam, Warmup mit linearer Absenkung und
+  Norm-Clipping je Parametergradiententensor in fünf begrenzten
+  Echttext-Läufen samt Messausgaben.
+- **Training fortsetzen:** [Kapitel 15](book/src/kapitel/15-training-fortsetzen.md)
+  ergänzt eine Resume-Demo mit gespeichertem Modell- und Adam-Zustand,
+  Lernratenplan, Prüfsummen und Wiederaufnahme innerhalb einer Epoche.
+- **Temperatur und Sampling:** [Kapitel 16](book/src/kapitel/16-temperatur-und-sampling.md)
+  zeigt feste Logit-Verteilungen und vergleicht Greedy, Temperatur, Top-k und
+  Top-p mit einem geladenen Checkpoint, wiederholbarem Seed, Tokenlimit und
+  Stopp-Token.
+- **Regularisierung gegen Overfitting:** [Kapitel 17](book/src/kapitel/17-regularisierung.md)
+  ergänzt konfigurierbares Dropout im Modell-Block sowie `AdamW` mit Weight
+  Decay und vergleicht vier Varianten über drei Seeds im Trainings- und
+  Auswertungsmodus.
+- **Vollständiger Trainingslauf:** [Kapitel 18](book/src/kapitel/18-vollstaendiger-trainingslauf.md)
+  kombiniert AdamW mit Weight Decay, Lernratenplan, Dropout, Validierung am
+  Epochenende, Bestmodell-Auswahl und reproduzierbarem Resume. Ein
+  Checkpoint-Ordner speichert den letzten Trainingsstand (`last/`) und das
+  beste Validierungsmodell (`best/`) getrennt.
 
-Kapitel 11 bis 15 sind in `main`. Kapitel 14 ergänzt
-[bessere Optimierung](book/src/kapitel/14-bessere-optimierung.md):
-SGD, Momentum, Adam, Warmup mit linearer Absenkung und Norm-Clipping
-je Parametergradiententensor. Fünf begrenzte Echttext-Läufe samt
-Messausgaben sind enthalten. Kapitel 15 ergänzt eine separate
-[Resume-Demo](book/src/kapitel/15-training-fortsetzen.md) mit Adam-Zustand,
-Lernratenplan und Wiederaufnahme innerhalb einer Epoche.
-Kapitel 16 ergänzt [Temperatur und Sampling](book/src/kapitel/16-temperatur-und-sampling.md):
-feste Logit-Verteilungen und Vergleich von Greedy, Temperatur, Top-k und
-Top-p mit einem geladenen Checkpoint. Ein Seed macht die Zufallsfolge
-wiederholbar; Tokenlimit und Stopp-Token begrenzen die neue Generierung.
-Bisherige Greedy-Demos bleiben unverändert.
-Den Lernstatus beschreibt [NächsteKapitel.md](NächsteKapitel.md).
+Kapitel 1 bis 18 sind abgeschlossen und in `main`. Ergänzend enthält das
+Repository eine separate Browser-Präsentation unter
+[presentation/](presentation/README.md). Den weiteren Lernpfad ab Kapitel 19
+beschreibt [NächsteKapitel.md](NächsteKapitel.md).
 `model` enthält bewusst nur Modellberechnung; Trainingsinfrastruktur bleibt
 im Crate `training`.
 
@@ -70,10 +80,11 @@ im Crate `training`.
 
 ```text
 crates/
-  training/   Tokenizer, Daten, Loss, Training und Generierung; Demos für Kapitel 1, 2 und 8 bis 16
-  model/      Burn-Modellbausteine und Demos für Kapitel 3 bis 7
-book/         Deutsches mdBook mit Kapiteln und Exkursen
-data/         Beispieltext und Herkunftshinweise
+  training/     Tokenizer, Daten, Loss, Training und Generierung; Demos für Kapitel 1, 2 und 8 bis 18
+  model/        Burn-Modellbausteine und Demos für Kapitel 3 bis 7
+book/           Deutsches mdBook mit Kapiteln und Exkursen
+data/           Beispieltext und Herkunftshinweise
+presentation/   Slidev-Präsentationen (u. a. Deck zu LLM-Grundlagen)
 ```
 
 Modellberechnung und Training bleiben getrennt: `model` hängt nicht von
@@ -160,6 +171,9 @@ cargo run -p training --example ch16
 
 # Kapitel 16: Vorhandenen Kapitel-12/13-Checkpoint mit fünf Auswahlvarianten nutzen
 cargo run --release -p training --example ch16 -- checkpoints/ch13-best.bpk "I HAD always" 16 42
+
+# Kapitel 17: Regularisierung (Weight Decay und Dropout) über drei Seeds vergleichen
+cargo run --release -p training --example ch17
 
 # Kapitel 18: Vollständiger Lauf (AdamW, Plan, Dropout, Validierung, Bestmodell); 40 Updates
 cargo run --release -p training --example ch18 -- train checkpoints/ch18-teil 20
